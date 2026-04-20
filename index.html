@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neha Ghatak — Research Advisor, Education & Mixed Methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+:root {
+  --ink:#0e0e0d; --paper:#f5f2eb; --paper2:#ede9e0; --paper3:#e4dfd4;
+  --rule:#ccc7bc; --rule-l:#e0dbd2; --accent:#b85c2a; --sage:#3a6b4f;
+  --sky:#2d5a8a; --plum:#6b3a7a; --gold:#c8880a; --muted:#7a7469;
+  --hi:#f0e8d8;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'Instrument Sans',sans-serif;
+  --fm:'IBM Plex Mono',monospace;
+  --ease:cubic-bezier(.25,0,0,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--rule)}
+a{color:inherit;text-decoration:none}
+
+/* READING BAR */
+#rbar{position:fixed;top:0;left:0;height:2px;background:var(–accent);width:0%;z-index:999;transition:width .1s linear}
+
+/* TOPBAR */
+.tb{position:fixed;top:2px;left:0;right:0;height:50px;background:var(–ink);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;z-index:200}
+.tb-name{font-family:var(–fd);font-size:17px;font-weight:400;color:var(–paper)}
+.tb-nav{display:flex;list-style:none}
+.tb-nav li a{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.4);padding:0 .9rem;height:50px;display:flex;align-items:center;transition:color .2s,background .2s}
+.tb-nav li a:hover,.tb-nav li a.on{color:var(–paper);background:rgba(255,255,255,.05)}
+.tb-r{font-family:var(–fm);font-size:10px;letter-spacing:.08em;color:rgba(245,242,235,.25);text-transform:uppercase}
+.tb-burger{display:none;flex-direction:column;justify-content:center;gap:4px;width:30px;height:30px;background:none;border:none;cursor:pointer;padding:0}
+.tb-burger span{display:block;width:22px;height:1.5px;background:rgba(245,242,235,.7);transition:transform .25s,opacity .2s}
+.tb-burger.open span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.tb-burger.open span:nth-child(2){opacity:0}
+.tb-burger.open span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+/* HERO */
+.hero{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 52px);border-bottom:1px solid var(–rule)}
+.hl{padding:5vw 4vw 5vw 5vw;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(–rule);position:relative;overflow:hidden}
+.hl-grain{position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=’.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’/%3E%3C/svg%3E”);background-size:200px}
+.eyebrow{font-family:var(–fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:’’;width:24px;height:1px;background:var(–accent);display:block}
+.hero-name{font-family:var(–fd);font-size:clamp(3.8rem,7.5vw,7rem);font-weight:300;line-height:.9;letter-spacing:-.015em;margin-top:1.5rem}
+.hero-name em{font-style:italic;color:var(–accent)}
+.hero-sub{font-size:15px;color:var(–muted);max-width:480px;line-height:1.7;margin-top:1.25rem}
+.htags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.5rem}
+.htag{font-family:var(–fm);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border:1px solid var(–rule);color:var(–muted);cursor:pointer;transition:all .2s;user-select:none}
+.htag:hover,.htag.on{border-color:var(–accent);color:var(–accent);background:rgba(184,92,42,.05)}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(–rule);border:1px solid var(–rule);margin-top:2rem}
+.hst{background:var(–paper);padding:1rem 1.25rem}
+.hst-n{font-family:var(–fd);font-size:2.8rem;font-weight:300;line-height:1;color:var(–ink);display:block}
+.hst-l{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(–muted);margin-top:4px;display:block}
+.hr-panel{background:var(–ink);padding:5vw 4vw;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.hr-panel::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 80% 20%,rgba(184,92,42,.08) 0%,transparent 70%)}
+.stmt-lbl{font-family:var(–fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.25);position:relative;z-index:1}
+.stmt{font-family:var(–fd);font-size:clamp(1.15rem,2.1vw,1.7rem);font-weight:300;font-style:italic;color:rgba(245,242,235,.8);line-height:1.6;max-width:520px;position:relative;z-index:1}
+.stmt strong{font-style:normal;font-weight:500;color:var(–paper)}
+.stmt .hl2{border-bottom:1px solid rgba(184,92,42,.4);cursor:pointer;transition:border-color .2s,color .2s}
+.stmt .hl2:hover,.stmt .hl2.lit{border-color:var(–accent);color:var(–paper)}
+.qlinks{display:flex;flex-direction:column;gap:1px;position:relative;z-index:1}
+.qe{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.qe:hover{background:rgba(255,255,255,.07);border-color:rgba(184,92,42,.4);transform:translateX(3px)}
+.qe-t{font-family:var(–fd);font-size:15px;color:rgba(245,242,235,.85)}
+.qe-m{font-family:var(–fm);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-top:3px}
+.qe-a{font-size:14px;color:rgba(245,242,235,.2);transition:color .2s,transform .2s}
+.qe:hover .qe-a{color:var(–accent);transform:translateX(4px)}
+
+/* SECTIONS */
+section{border-bottom:1px solid var(–rule)}
+.si{max-width:1400px;margin:0 auto;padding:5rem 5vw}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3rem;gap:2rem;flex-wrap:wrap}
+.slbl{font-family:var(–fm);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(–accent);display:flex;align-items:center;gap:10px}
+.slbl::before{content:’’;width:18px;height:1px;background:var(–accent);display:block}
+.stitle{font-family:var(–fd);font-size:clamp(2rem,3.5vw,3rem);font-weight:300;line-height:1.1;margin-top:.4rem}
+.smeta{font-family:var(–fm);font-size:10px;letter-spacing:.1em;color:var(–muted);text-transform:uppercase}
+
+/* IMPACT BAND */
+.iband{background:var(–ink);display:grid;grid-template-columns:repeat(5,1fr)}
+.ic{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden;cursor:default}
+.ic:last-child{border-right:none}
+.ic::before{content:’’;position:absolute;bottom:0;left:0;right:0;height:0;background:var(–accent);opacity:.15;transition:height .4s var(–ease)}
+.ic:hover::before{height:100%}
+.ic-n{font-family:var(–fd);font-size:3.5rem;font-weight:300;color:var(–paper);line-height:1;display:block;position:relative;z-index:1}
+.ic-u{font-family:var(–fm);font-size:12px;color:var(–accent);margin-left:3px}
+.ic-l{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,242,235,.35);margin-top:6px;display:block;position:relative;z-index:1}
+.ic-s{font-size:12px;color:rgba(245,242,235,.5);margin-top:6px;line-height:1.5;position:relative;z-index:1}
+
+/* RESEARCH PARTNERSHIPS */
+.rp-section{background:var(–ink)}
+.rp-section .stitle{color:var(–paper)}
+.rp-section .slbl{color:var(–accent)}
+.rp-section .slbl::before{background:var(–accent)}
+.rp-section .smeta{color:rgba(245,242,235,.3)}
+
+/* Funder grid */
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06)}
+.rp-card{background:#0d1a28;padding:2rem;cursor:default;transition:background .2s;position:relative;overflow:hidden}
+.rp-card::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:var(–rp-color,var(–accent));opacity:.7}
+.rp-card:hover{background:#111f30}
+
+.rp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.rp-funder-name{font-family:var(–fd);font-size:1.15rem;font-weight:400;color:var(–paper);line-height:1.2}
+.rp-funder-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.rp-country{font-family:var(–fm);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,242,235,.25)}
+.rp-type-badge{font-family:var(–fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(255,255,255,.1);color:rgba(245,242,235,.4)}
+
+.rp-scale{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.rp-scale-bar-wrap{flex:1;height:3px;background:rgba(255,255,255,.08);position:relative}
+.rp-scale-bar{height:100%;background:var(–rp-color,var(–accent));opacity:.7;transition:width .6s ease}
+.rp-scale-num{font-family:var(–fd);font-size:1.5rem;font-weight:300;color:var(–paper);line-height:1;flex-shrink:0}
+.rp-scale-label{font-family:var(–fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.25);flex-shrink:0}
+
+.rp-desc{font-size:13px;color:rgba(245,242,235,.5);line-height:1.65;margin-bottom:1rem}
+
+.rp-outputs{display:flex;flex-direction:column;gap:4px}
+.rp-output{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.rp-output:last-child{border-bottom:none}
+.rp-out-year{font-family:var(–fm);font-size:9px;color:rgba(245,242,235,.2);flex-shrink:0;width:36px}
+.rp-out-type{font-family:var(–fm);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid;flex-shrink:0}
+.rp-out-title{font-size:12px;color:rgba(245,242,235,.6);line-height:1.4;flex:1}
+
+/* Type colours */
+.rp-out-type.book{border-color:rgba(184,92,42,.5);color:#b85c2a}
+.rp-out-type.article{border-color:rgba(58,107,79,.5);color:#3a6b4f}
+.rp-out-type.report{border-color:rgba(107,90,58,.5);color:#8a7248}
+.rp-out-type.brief{border-color:rgba(45,90,138,.5);color:#2d5a8a}
+.rp-out-type.chapter{border-color:rgba(107,58,122,.5);color:#6b3a7a}
+.rp-out-type.toolkit{border-color:rgba(74,107,58,.5);color:#4a6b3a}
+.rp-out-type.media{border-color:rgba(122,116,105,.5);color:#7a7469}
+
+/* Summary bar */
+.rp-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);margin-bottom:3rem}
+.rp-sum-cell{background:#0d1a28;padding:1.25rem 1.5rem;text-align:center}
+.rp-sum-num{font-family:var(–fd);font-size:2.4rem;font-weight:300;color:var(–paper);display:block;line-height:1}
+.rp-sum-label{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-top:5px;display:block}
+
+/* FIELD PRESENCE */
+.fp-section{background:var(–paper2)}
+.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(–rule);border:1px solid var(–rule)}
+.fp-card{background:var(–paper);padding:1.75rem;position:relative;overflow:hidden;transition:background .15s}
+.fp-card::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:var(–fp-color,var(–accent))}
+.fp-card:hover{background:var(–hi)}
+.fp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.fp-state{font-family:var(–fd);font-size:1.2rem;font-weight:400;color:var(–ink);line-height:1.2}
+.fp-badge{font-family:var(–fm);font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border:1px solid;white-space:nowrap;flex-shrink:0;margin-top:3px}
+.fp-count{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted);margin-bottom:1rem}
+.fp-works{display:flex;flex-direction:column;gap:6px}
+.fp-work{padding:.6rem .75rem;background:var(–paper2);border-left:2px solid;display:flex;flex-direction:column;gap:3px;transition:background .12s}
+.fp-work:hover{background:var(–paper3)}
+.fp-work-title{font-size:13px;color:var(–ink);line-height:1.45;overflow-wrap:break-word}
+.fp-work-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.fp-work-funder{font-family:var(–fm);font-size:9px;color:var(–accent);letter-spacing:.04em}
+.fp-work-year{font-family:var(–fm);font-size:9px;color:var(–muted);flex-shrink:0}
+
+/* FUNDERS */
+.funders-section{}
+.funder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(–rule);border:1px solid var(–rule)}
+.fc{background:var(–paper);padding:1.5rem;transition:background .2s;cursor:pointer}
+.fc:hover{background:var(–hi)}
+.fc-flag{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.fc-name{font-family:var(–fd);font-size:1.05rem;font-weight:400;margin-bottom:.3rem}
+.fc-country{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted)}
+.fc-works{font-family:var(–fm);font-size:9px;color:var(–accent);margin-top:.4rem}
+.fc-type{font-size:12px;color:var(–muted);margin-top:.3rem}
+
+/* WORKS TABLE */
+.filter-strip{display:flex;overflow-x:auto;border:1px solid var(–rule);margin-bottom:2rem;scrollbar-width:none}
+.filter-strip::-webkit-scrollbar{display:none}
+.filt{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:.65rem 1.25rem;border:none;border-right:1px solid var(–rule);background:transparent;color:var(–muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.filt:last-child{border-right:none}
+.filt:hover{background:var(–paper2);color:var(–ink)}
+.filt.on{background:var(–ink);color:var(–paper)}
+.swrap{display:flex;border:1px solid var(–rule);margin-bottom:1.5rem;max-width:580px}
+.sinput{flex:1;border:none;background:transparent;padding:.75rem 1.2rem;font-family:var(–fm);font-size:12px;color:var(–ink);outline:none}
+.sinput::placeholder{color:var(–muted)}
+.slbl2{font-family:var(–fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(–muted);padding:0 1rem;display:flex;align-items:center;border-left:1px solid var(–rule);background:var(–paper2)}
+.wtable{width:100%;border-collapse:collapse}
+.wtable thead tr{border-bottom:2px solid var(–ink)}
+.wtable thead th{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);padding:0 1rem .75rem 0;text-align:left;font-weight:500}
+.wtable tbody tr{border-bottom:1px solid var(–rule-l);transition:background .15s;cursor:pointer}
+.wtable tbody tr:hover{background:var(–hi)}
+.wtable td{padding:1rem 1rem 1rem 0;vertical-align:top}
+.td-yr{font-family:var(–fm);font-size:12px;color:var(–muted);width:60px;white-space:nowrap}
+.td-ty{width:90px}
+.pill{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border:1px solid var(–rule);color:var(–muted);display:inline-block}
+.pill.book{border-color:var(–accent);color:var(–accent)}
+.pill.article{border-color:var(–sage);color:var(–sage)}
+.pill.report{border-color:#6b5a3a;color:#6b5a3a}
+.pill.brief{border-color:var(–sky);color:var(–sky)}
+.pill.chapter{border-color:var(–plum);color:var(–plum)}
+.pill.toolkit{border-color:#4a6b3a;color:#4a6b3a}
+.pill.media{border-color:var(–muted);color:var(–muted)}
+.td-ti{font-family:var(–fd);font-size:17px;font-weight:400;line-height:1.35}
+.td-co{font-family:var(–fm);font-size:10px;color:var(–muted);margin-top:4px}
+.td-ve{font-size:12px;color:var(–muted);font-style:italic;width:180px}
+.td-fu{font-family:var(–fm);font-size:9px;color:rgba(184,92,42,.7);margin-top:4px}
+.row-exp{overflow:hidden;max-height:0;transition:max-height .4s var(–ease);border-bottom:none!important}
+.row-exp.open{max-height:260px}
+.row-exp td{padding-top:0}
+.exp-inner{background:var(–hi);padding:1rem 1.5rem;border-left:3px solid var(–accent);display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1rem}
+.exp-lbl{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin-bottom:.4rem}
+.exp-txt{font-size:13px;color:var(–ink);line-height:1.65}
+.exp-link{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(–accent);margin-top:.5rem;display:inline-flex;align-items:center;gap:6px}
+
+/* TIMELINE */
+.tl-section{background:var(–paper2)}
+.tl-outer{display:grid;grid-template-columns:180px 1fr;gap:0}
+.tl-ynav{border-right:2px solid var(–rule);padding-right:2rem;display:flex;flex-direction:column;gap:0;position:sticky;top:60px;align-self:start}
+.tl-yb{font-family:var(–fm);font-size:11px;letter-spacing:.08em;color:var(–muted);padding:.6rem 1rem .6rem 0;text-align:right;cursor:pointer;border:none;background:none;transition:color .2s;border-right:2px solid transparent;margin-right:-2px;white-space:nowrap}
+.tl-yb:hover{color:var(–ink)}
+.tl-yb.tl-on{color:var(–accent);border-right-color:var(–accent);font-weight:500}
+.tl-cards{padding-left:3rem;display:flex;flex-direction:column;gap:2rem}
+.tl-c{opacity:0;transform:translateX(-12px);transition:opacity .4s var(–ease),transform .4s var(–ease);background:var(–paper);border:1px solid var(–rule);padding:2rem 1.75rem;cursor:pointer}
+.tl-c.tl-vis{opacity:1;transform:translateX(0)}
+.tl-c.tl-sel{border-color:var(–accent);background:var(–hi)}
+.tl-cy{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–accent);margin-bottom:.5rem}
+.tl-ct{font-family:var(–fd);font-size:1.2rem;font-weight:400;line-height:1.35;margin-bottom:.5rem}
+.tl-cm{font-family:var(–fm);font-size:10px;color:var(–muted);display:flex;gap:1rem;flex-wrap:wrap}
+.tl-cd{font-size:13px;color:var(–muted);line-height:1.7;margin-top:.75rem;display:none}
+.tl-c.tl-sel .tl-cd{display:block}
+.tl-co{display:flex;flex-wrap:wrap;gap:6px;margin-top:.75rem;display:none}
+.tl-c.tl-sel .tl-co{display:flex}
+.ochip{font-family:var(–fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;background:var(–ink);color:var(–paper)}
+
+/* THEMES */
+.themes-layout{display:grid;grid-template-columns:240px 1fr;gap:0;border:1px solid var(–rule);min-height:500px}
+.ts-sidebar{border-right:1px solid var(–rule)}
+.theme-btn{display:flex;align-items:flex-start;gap:1rem;padding:1.25rem 1.5rem;border:none;background:transparent;border-bottom:1px solid var(–rule);cursor:pointer;width:100%;text-align:left;transition:background .15s;position:relative}
+.theme-btn::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s}
+.theme-btn:hover{background:var(–paper2)}
+.theme-btn.ta{background:var(–hi)}
+.theme-btn.ta::before{background:var(–accent)}
+.theme-btn:last-child{border-bottom:none}
+.tb-icon{width:28px;height:28px;flex-shrink:0;margin-top:2px}
+.tb-nm{font-family:var(–fd);font-size:1rem;font-weight:400;line-height:1.2;color:var(–ink)}
+.tb-ct{font-family:var(–fm);font-size:9px;letter-spacing:.08em;color:var(–muted);margin-top:2px}
+.ts-panel{padding:2.5rem;display:none}
+.ts-panel.tpa{display:block}
+.tp-title{font-family:var(–fd);font-size:1.8rem;font-weight:300;margin-bottom:.5rem}
+.tp-desc{font-size:14px;color:var(–muted);line-height:1.7;max-width:580px;margin-bottom:2rem}
+.tw-list{display:flex;flex-direction:column;gap:1px;background:var(–rule);border:1px solid var(–rule)}
+.tw-row{background:var(–paper);padding:.9rem 1.25rem;display:flex;align-items:baseline;gap:1.5rem;cursor:pointer;transition:background .15s;min-width:0}
+.tw-row:hover{background:var(–hi)}
+.twr-y{font-family:var(–fm);font-size:11px;color:var(–muted);flex-shrink:0;width:38px}
+.twr-t{font-family:var(–fd);font-size:16px;font-weight:400;line-height:1.3;flex:1;min-width:0;overflow-wrap:break-word;word-break:break-word}
+.twr-f{font-family:var(–fm);font-size:9px;color:rgba(184,92,42,.8);flex-shrink:0;max-width:200px;text-align:right;line-height:1.4}
+
+/* METHODS */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(–rule);border:1px solid var(–rule)}
+.mc{background:var(–paper);padding:2rem 1.5rem;cursor:pointer;transition:background .2s}
+.mc:hover{background:var(–paper2)}
+.mc-n{font-family:var(–fd);font-size:3rem;font-weight:300;color:var(–rule);line-height:1;margin-bottom:1rem}
+.mc-nm{font-family:var(–fd);font-size:1.2rem;font-weight:400;margin-bottom:.5rem}
+.mc-d{font-size:13px;color:var(–muted);line-height:1.65}
+.mc-ex{font-family:var(–fm);font-size:10px;letter-spacing:.06em;color:var(–accent);margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(–rule-l)}
+
+/* ABOUT */
+.about-layout{display:grid;grid-template-columns:280px 1fr;gap:6rem;align-items:start}
+.acard{border:1px solid var(–rule);overflow:hidden}
+.acard-top{background:var(–ink);padding:2rem}
+.aini{font-family:var(–fd);font-size:4rem;font-weight:300;color:rgba(245,242,235,.1);line-height:1}
+.aname{font-family:var(–fd);font-size:1.2rem;font-weight:400;color:var(–paper);margin-top:.5rem}
+.arole{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(–accent);margin-top:4px}
+.acard-body{padding:1.5rem;display:flex;flex-direction:column;gap:10px}
+.acr{display:flex;align-items:flex-start;gap:10px}
+.acl{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted);min-width:62px;margin-top:2px}
+.acv{font-size:12px;color:var(–ink);line-height:1.4}
+.acv a{color:var(–accent)}
+.abio{font-family:var(–fd);font-size:1.2rem;font-weight:300;line-height:1.7;margin-bottom:2rem}
+.adet{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(–rule);border:1px solid var(–rule)}
+.adc{background:var(–paper);padding:1.1rem 1.4rem}
+.adl{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin-bottom:4px}
+.adv{font-family:var(–fd);font-size:15px;font-weight:400;color:var(–ink);line-height:1.4}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(14,14,13,.9);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:72px 1.5rem 2rem;overflow-y:auto}
+.mbg.open{display:flex}
+.mbox{background:var(–paper);max-width:680px;width:100%;border:1px solid var(–rule);position:relative;flex-shrink:0;margin:auto}
+.mtop{background:var(–ink);padding:2rem;position:relative}
+.mcls{position:absolute;top:1rem;right:1rem;background:none;border:none;color:rgba(245,242,235,.4);font-size:22px;cursor:pointer;padding:4px 8px;transition:color .2s;line-height:1}
+.mcls:hover{color:var(–paper)}
+.mbadge{font-family:var(–fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(–accent);margin-bottom:.75rem;display:block}
+.mtitle{font-family:var(–fd);font-size:1.5rem;font-weight:400;color:var(–paper);line-height:1.3;padding-right:2.5rem}
+.mbody{padding:2rem}
+.msh{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin:1.5rem 0 .5rem;padding-bottom:.4rem;border-bottom:1px solid var(–rule-l)}
+.msh:first-child{margin-top:0}
+.mp{font-size:14px;color:var(–muted);line-height:1.75}
+.mul{list-style:none;margin-top:.4rem}
+.mul li{font-size:14px;color:var(–muted);padding:.35rem 0;border-bottom:1px solid var(–rule-l);display:flex;gap:.75rem}
+.mul li::before{content:’—’;color:var(–rule);flex-shrink:0}
+.mft{padding:1rem 2rem;border-top:1px solid var(–rule);display:flex;gap:.75rem}
+.mbtn{font-family:var(–fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:.6rem 1.25rem;border:1px solid var(–ink);background:var(–ink);color:var(–paper);cursor:pointer;transition:background .2s,border-color .2s;text-decoration:none;display:inline-block}
+.mbtn:hover{background:var(–accent);border-color:var(–accent)}
+.mbtn.out{background:transparent;color:var(–muted);border-color:var(–rule)}
+.mbtn.out:hover{border-color:var(–ink);color:var(–ink);background:transparent}
+
+/* FOOTER */
+footer{background:var(–ink);padding:4rem 5vw;display:grid;grid-template-columns:2fr 1fr 1fr;gap:4rem}
+.fn{font-family:var(–fd);font-size:1.4rem;color:var(–paper);font-weight:300}
+.fb2{font-family:var(–fd);font-size:1rem;font-weight:300;color:rgba(245,242,235,.45);line-height:1.7;margin-top:.75rem;max-width:360px}
+.fc2 h4{font-family:var(–fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-bottom:1rem}
+.fc2 ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.fc2 ul li a{font-family:var(–fd);font-size:15px;color:rgba(245,242,235,.5);transition:color .2s}
+.fc2 ul li a:hover{color:var(–paper)}
+.fbot{background:rgba(0,0,0,.25);padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center;font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hl>*{animation:fadeUp .55s var(–ease) both}
+.hl>*:nth-child(1){animation-delay:.04s}.hl>*:nth-child(2){animation-delay:.1s}
+.hl>*:nth-child(3){animation-delay:.18s}.hl>*:nth-child(4){animation-delay:.26s}
+.hl>*:nth-child(5){animation-delay:.34s}
+
+/* ═══════════════════════════════════════════
+RESPONSIVE — three breakpoints
+═══════════════════════════════════════════ */
+
+/* Tablet (1100px) */
+@media(max-width:1100px){
+.tb{padding:0 1.5rem}
+.tb-r{display:none}
+.hero{grid-template-columns:1fr;min-height:auto}
+.hl{border-right:none;border-bottom:1px solid var(–rule);padding:3rem 1.5rem}
+.hr-panel{min-height:50vh;padding:3rem 1.5rem}
+.iband{grid-template-columns:repeat(3,1fr)}
+.rp-summary{grid-template-columns:repeat(2,1fr)}
+.rp-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.india-wrap{grid-template-columns:1fr}
+.india-sidebar{max-width:none}
+.themes-layout{grid-template-columns:1fr}
+.ts-sidebar{border-right:none;border-bottom:1px solid var(–rule)}
+.about-layout{grid-template-columns:1fr}
+.mg{grid-template-columns:1fr 1fr}
+.tl-outer{grid-template-columns:1fr}
+.tl-ynav{display:none}
+footer{grid-template-columns:1fr;gap:2rem}
+.wtable .td-ve{display:none}
+.si{padding:4rem 1.5rem}
+.sh{margin-bottom:2rem}
+.mbox{max-width:90vw}
+
+/* Mobile nav */
+.tb-burger{display:flex}
+.tb-nav{position:fixed;top:52px;left:0;right:0;background:var(–ink);flex-direction:column;
+padding:.5rem 0;border-top:1px solid rgba(255,255,255,.08);display:none;z-index:199;
+max-height:calc(100vh - 52px);overflow-y:auto}
+.tb-nav.open{display:flex}
+.tb-nav li{width:100%}
+.tb-nav li a{height:44px;padding:0 1.5rem;border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* Inclusion in Education — stack row on tablet */
+.tw-row{flex-wrap:wrap;gap:.75rem 1rem}
+.twr-f{width:100%;max-width:none;text-align:left;padding-top:.25rem}
+}
+
+/* Small tablet (768px) */
+@media(max-width:768px){
+.hstats{grid-template-columns:repeat(2,1fr)}
+.iband{grid-template-columns:repeat(2,1fr)}
+.ic{padding:1.75rem 1.25rem}
+.ic-n{font-size:2.5rem}
+.rp-card{padding:1.5rem}
+.rp-grid{grid-template-columns:1fr}
+.rp-sum-num{font-size:1.9rem}
+.sh{flex-direction:column;align-items:flex-start;gap:.5rem}
+.mg{grid-template-columns:1fr}
+.funder-grid{grid-template-columns:1fr}
+.wtable thead{display:none}
+.wtable tbody tr{display:flex;flex-direction:column;gap:6px;padding:1rem 1.25rem;border-bottom:1px solid var(–rule)}
+.wtable tbody tr td{padding:0;border:none;display:block}
+.wtable .td-yr{font-family:var(–fm);font-size:10px;color:var(–muted)}
+.wtable .td-ti{font-size:15px;line-height:1.4}
+.hero-keywords{font-size:1.5rem;line-height:1.35}
+.stitle{font-size:1.75rem}
+.tp-title{font-size:1.5rem}
+.mbox{padding:1.5rem;max-width:94vw;max-height:85vh;overflow-y:auto}
+.ts-panel{padding:1.5rem}
+.theme-btn{padding:1rem 1.25rem}
+.tw-row{padding:.75rem 1rem}
+.twr-t{font-size:14px}
+}
+
+/* Phone (480px) */
+@media(max-width:480px){
+.tb{padding:0 1rem}
+.tb-name{font-size:15px}
+.si{padding:3rem 1rem}
+.hl{padding:2.5rem 1.25rem}
+.hr-panel{padding:2.5rem 1.25rem}
+.hstats{grid-template-columns:repeat(2,1fr)}
+.iband{grid-template-columns:1fr}
+.ic{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
+.ic:last-child{border-bottom:none}
+.rp-summary{grid-template-columns:1fr}
+.rp-sum-cell{border-bottom:1px solid rgba(255,255,255,.06)}
+.rp-card{padding:1.25rem}
+.rp-card-head{flex-direction:column;align-items:flex-start;gap:.5rem}
+.rp-funder-meta{flex-direction:row;align-items:center;align-self:flex-start}
+.stitle{font-size:1.5rem}
+.tp-title{font-size:1.35rem}
+.tp-desc{font-size:13px}
+.twr-y{width:32px;font-size:10px}
+.twr-t{font-size:13.5px}
+.mbtn{font-size:10px;padding:8px 14px}
+.mtitle{font-size:1.35rem;line-height:1.25}
+.hero-keywords{font-size:1.25rem;line-height:1.4}
+footer{padding:2rem 1rem 1.5rem}
+}
+</style>
+
+</head>
+<body>
+<div id="rbar"></div>
+
+<!-- TOPBAR -->
+
+<header class="tb">
+  <div class="tb-name">Neha Ghatak</div>
+  <button class="tb-burger" id="tb-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="tb-nav" id="tb-nav">
+    <li><a href="#impact" id="n-impact">Impact</a></li>
+    <li><a href="#globe" id="n-globe">Partnerships</a></li>
+    <li><a href="#india" id="n-india">Field Presence</a></li>
+    <li><a href="#funders" id="n-funders">Funders</a></li>
+    <li><a href="#works" id="n-works">Works</a></li>
+    <li><a href="#themes" id="n-themes">Themes</a></li>
+    <li><a href="#timeline" id="n-timeline">Timeline</a></li>
+    <li><a href="#about" id="n-about">About</a></li>
+  </ul>
+  <div class="tb-r">CBPS · Bengaluru · Since 2011</div>
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="hl">
+    <div class="hl-grain"></div>
+    <div class="eyebrow">Research Advisor &amp; Lead, Education and Mixed Methods · CBPS</div>
+    <div>
+      <h1 class="hero-name">Neha<br><em>Ghatak</em></h1>
+      <p class="hero-sub">Sociologist working at the intersections of education, gender, and empowerment. Fourteen years of sustained research across India, Pakistan, Ethiopia, and the Commonwealth — from early childhood development to open distance learning.</p>
+      <div class="htags" id="htags">
+        <span class="htag" data-t="education">Education Policy</span>
+        <span class="htag" data-t="gender">Gender &amp; Empowerment</span>
+        <span class="htag" data-t="action">Action Research</span>
+        <span class="htag" data-t="pedagogy">Critical Pedagogy</span>
+        <span class="htag" data-t="odl">Open Distance Learning</span>
+        <span class="htag" data-t="emergency">Education in Emergencies</span>
+        <span class="htag" data-t="ecd">Early Childhood</span>
+        <span class="htag" data-t="police">Gender &amp; Public Finance</span>
+      </div>
+    </div>
+    <div class="hstats">
+      <div class="hst"><span class="hst-n" data-target="14">0</span><span class="hst-l">Years at CBPS</span></div>
+      <div class="hst"><span class="hst-n" data-target="26">0</span><span class="hst-l">Works &amp; Projects</span></div>
+      <div class="hst"><span class="hst-n" data-target="3">0</span><span class="hst-l">Routledge Books</span></div>
+      <div class="hst"><span class="hst-n" data-target="11">0</span><span class="hst-l">Geographies</span></div>
+    </div>
+  </div>
+
+  <div class="hr-panel">
+    <div class="stmt-lbl">Research Proposition</div>
+    <div class="stmt">
+      Ghatak's work consistently asks: <strong>what does education owe to those it has <span class="hl2" data-t="education">structurally excluded</span>?</strong>
+      From <span class="hl2" data-t="odl">ODL learners navigating NIOS</span> to
+      <span class="hl2" data-t="gender">adolescent girls in Bihar</span>, from
+      <span class="hl2" data-t="ecd">children under-6 in Kerala and Gujarat</span> to
+      <span class="hl2" data-t="police">women facing crime in Delhi</span> —
+      her research consistently locates the structural origins of exclusion and asks how
+      <span class="hl2" data-t="pedagogy">critical pedagogy</span> and <span class="hl2" data-t="action">sustained field presence</span> can interrupt them.
+    </div>
+    <div class="qlinks">
+      <div class="qe" onclick="openModal('m-bmp')"><div><div class="qe-t">Bihar Mentorship Project</div><div class="qe-m">2018–2022 · Action Research · 755 children · Malala Fund · USA</div></div><span class="qe-a">→</span></div>
+      <div class="qe" onclick="openModal('m-wb')"><div><div class="qe-t">Women's Education &amp; Empowerment in Rural India</div><div class="qe-m">2019 · Routledge · Mahila Samakhya evaluation · Bihar</div></div><span class="qe-a">→</span></div>
+      <div class="qe" onclick="openModal('m-odlb')"><div><div class="qe-t">ODL in Secondary Education in India</div><div class="qe-m">2022 · Routledge · n≈1000 NIOS graduates · COL Canada</div></div><span class="qe-a">→</span></div>
+      <div class="qe" onclick="openModal('m-ecd')"><div><div class="qe-t">ECD during COVID-19 — Kerala, UP, Gujarat</div><div class="qe-m">2022 · UNICEF India · 6-state landscape reports</div></div><span class="qe-a">→</span></div>
+      <div class="qe" onclick="openModal('m-pg')"><div><div class="qe-t">Beyond the Classroom: Education as Public Good</div><div class="qe-m">2024 · SAGE JDPP · Critical pedagogy · Bihar evidence</div></div><span class="qe-a">→</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT BAND -->
+
+<div class="iband" id="impact">
+  <div class="ic"><span class="hst-n ic-n" data-target="755">0</span><span class="ic-l">Adolescents in BMP</span><div class="ic-s">Bihar · Patna &amp; Muzaffarpur · Grades 6–9</div></div>
+  <div class="ic"><span class="hst-n ic-n" data-target="1000">0</span><span class="ic-l">NIOS Graduates Surveyed</span><div class="ic-s">Multi-state telephone survey · COL-funded · India</div></div>
+  <div class="ic"><span class="hst-n ic-n" data-target="12">0</span><span class="ic-l">ECD Models Studied</span><div class="ic-s">UP · Kerala · Gujarat · Assam · Odisha · Karnataka</div></div>
+  <div class="ic"><span class="hst-n ic-n" data-target="10">0</span><span class="ic-l">Schools in BMP</span><div class="ic-s">8 Govt. Secondary · 1 Sr. Sec. · 1 NGO-run</div></div>
+  <div class="ic"><span class="hst-n ic-n" data-target="11">0</span><span class="ic-l">Countries &amp; Territories</span><div class="ic-s">India · Pakistan · Ethiopia · Malaysia · South Africa · UK · Canada · USA</div></div>
+</div>
+
+<!-- RESEARCH PARTNERSHIPS -->
+
+<section id="globe" class="rp-section">
+  <div class="si">
+    <div class="sh">
+      <div><div class="slbl">Research Partnerships</div><h2 class="stitle">Who funded what, and what it produced</h2></div>
+      <span class="smeta">11 organisations · 6 countries · 2011–2025</span>
+    </div>
+    <!-- Summary bar -->
+    <div class="rp-summary">
+      <div class="rp-sum-cell"><span class="rp-sum-num">11</span><span class="rp-sum-label">Funding organisations</span></div>
+      <div class="rp-sum-cell"><span class="rp-sum-num">6</span><span class="rp-sum-label">Countries represented</span></div>
+      <div class="rp-sum-cell"><span class="rp-sum-num">26</span><span class="rp-sum-label">Works produced</span></div>
+      <div class="rp-sum-cell"><span class="rp-sum-num">14</span><span class="rp-sum-label">Years of sustained research</span></div>
+    </div>
+    <!-- Funder cards -->
+    <div class="rp-grid" id="rp-grid"></div>
+  </div>
+</sectio<!-- FIELD PRESENCE -->
+<section id="india" class="fp-section">
+  <div class="si">
+    <div class="sh">
+      <div><div class="slbl">Field Presence</div><h2 class="stitle">Where the research happened</h2></div>
+      <span class="smeta">8 states · 2011–2025 · click any project to explore</span>
+    </div>
+    <div class="fp-grid" id="fp-grid"></div>
+  </div>
+</section>
+
+iv>
+
+<!-- FUNDERS -->
+
+<section id="funders">
+  <div class="si">
+    <div class="sh">
+      <div><div class="slbl">Research Partnerships</div><h2 class="stitle">Funders &amp; commissioning organisations</h2></div>
+      <span class="smeta">11 organisations · 5 countries</span>
+    </div>
+    <div class="funder-grid" id="funder-grid"></div>
+  </div>
+</section>
+
+<!-- WORKS TABLE -->
+
+<section id="works">
+  <div class="si">
+    <div class="sh">
+      <div><div class="slbl">Bibliography</div><h2 class="stitle">Complete works</h2></div>
+      <span class="smeta" id="wcount">26 items</span>
+    </div>
+    <div class="swrap"><input class="sinput" type="text" id="wsearch" placeholder="Search title, theme, funder, year, geography..." oninput="filterWorks()"><span class="slbl2">Search</span></div>
+    <div class="filter-strip">
+      <button class="filt on" onclick="setF('all',this)">All</button>
+      <button class="filt" onclick="setF('book',this)">Books</button>
+      <button class="filt" onclick="setF('article',this)">Articles</button>
+      <button class="filt" onclick="setF('report',this)">Reports</button>
+      <button class="filt" onclick="setF('brief',this)">Briefs</button>
+      <button class="filt" onclick="setF('chapter',this)">Chapters</button>
+      <button class="filt" onclick="setF('toolkit',this)">Toolkits</button>
+      <button class="filt" onclick="setF('media',this)">Media</button>
+    </div>
+    <table class="wtable"><thead><tr><th style="width:60px">Year</th><th style="width:90px">Type</th><th>Title</th><th>Venue</th></tr></thead>
+    <tbody id="wbody"></tbody></table>
+  </div>
+</section>
+
+<!-- THEMES -->
+
+<section id="themes">
+  <div class="si">
+    <div class="sh"><div><div class="slbl">Research Themes</div><h2 class="stitle">Six persistent questions</h2></div><span class="smeta">Select a theme to browse works</span></div>
+    <div class="themes-layout"><div class="ts-sidebar" id="ts-sb"></div><div id="ts-panels"></div></div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+
+<section id="timeline" class="tl-section">
+  <div class="si">
+    <div class="sh"><div><div class="slbl">Chronology</div><h2 class="stitle">Work over time</h2></div><span class="smeta">Click a card to expand</span></div>
+    <div class="tl-outer"><div class="tl-ynav" id="tl-ynav"></div><div class="tl-cards" id="tl-cards"></div></div>
+  </div>
+</section>
+
+<!-- METHODS -->
+
+<section id="methods">
+  <div class="si">
+    <div class="sh"><div><div class="slbl">Methodological Practice</div><h2 class="stitle">How the research is built</h2></div></div>
+    <div class="mg">
+      <div class="mc"><div class="mc-n">01</div><div class="mc-nm">Action Research</div><div class="mc-d">Extended presence in field settings where research and intervention co-evolve. The Bihar Mentorship Project operated across four years in ten schools, co-designing modules with teachers and community members across Patna and Muzaffarpur.</div><div class="mc-ex">BMP · 2018–2022 · Bihar · 755 adolescents</div></div>
+      <div class="mc"><div class="mc-n">02</div><div class="mc-nm">Mixed Methods</div><div class="mc-d">Large-scale survey data paired with in-depth qualitative enquiry. NIOS study combined telephone surveys of ~1000 learners with contextual fieldwork. ECD study combined 12 field model visits with state budget analysis across 6 states.</div><div class="mc-ex">NIOS Study · n≈1000 · ECD costing · 12 models</div></div>
+      <div class="mc"><div class="mc-n">03</div><div class="mc-nm">Budget Analysis</div><div class="mc-d">Public expenditure and budget analysis as a lens for equity. Delhi Police budget study, IEC expenditure analysis, ECD investment shortfall — each uses financial data to reveal structural gaps in state provision for women and children.</div><div class="mc-ex">Delhi Police · IEC 5-state · ECD investment</div></div>
+      <div class="mc"><div class="mc-n">04</div><div class="mc-nm">Policy Translation</div><div class="mc-d">Research outputs are deliberately designed to travel: from fieldwork to toolkit to journal article to government workshop. The BMP project generated a SAGE article, GCE chapter, toolkit, film, teaching materials, and state policy briefs from a single evidence base.</div><div class="mc-ex">SAGE · GCE · Toolkit · Film · Bihar govt.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="si">
+    <div class="about-layout">
+      <div>
+        <div class="acard">
+          <div class="acard-top"><div class="aini">NG</div><div class="aname">Neha Ghatak</div><div class="arole">Research Advisor · Lead, Education &amp; Mixed Methods</div></div>
+          <div class="acard-body">
+            <div class="acr"><span class="acl">Institute</span><span class="acv">Centre for Budget and Policy Studies</span></div>
+            <div class="acr"><span class="acl">Location</span><span class="acv">Bengaluru, India</span></div>
+            <div class="acr"><span class="acl">At CBPS</span><span class="acv">Since July 2011</span></div>
+            <div class="acr"><span class="acl">Profile</span><span class="acv"><a href="https://cbps.in/our-team/" target="_blank">cbps.in/our-team</a></span></div>
+            <div class="acr"><span class="acl">Academia</span><span class="acv"><a href="https://econdse.academia.edu/NehaGhatak" target="_blank">academia.edu</a></span></div>
+            <div class="acr"><span class="acl">Email</span><span class="acv">neha@cbps.in</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px"><span style="width:18px;height:1px;background:var(--accent);display:inline-block"></span>Research Advisor &amp; Lead, Education and Mixed Methods · CBPS</div>
+        <p class="abio">Neha Ghatak is a sociologist whose research asks what education actually delivers — and to whom. Her work spans over fourteen years of engagement with the Indian education sector, moving across early childhood development, primary and secondary schooling, open distance learning, and education in emergencies — with a consistent thread of structural exclusion, gender, and the conditions under which transformative learning becomes possible.</p>
+        <p class="abio" style="margin-top:1rem">She joined CBPS in July 2011 after completing her Masters in Sociology from the Delhi School of Economics. Her most sustained project — the Bihar Mentorship Project — ran from 2018 to 2022, generating two Routledge books, a SAGE peer-reviewed article, a toolkit, a documentary, postcard teaching materials, and policy briefs used by state government workshops in Bihar. Her work has been funded by Malala Fund, UNICEF India, Commonwealth of Learning (Canada), Commonwealth Human Rights Initiative (London), and the Global Campaign for Education (South Africa).</p>
+        <div class="adet">
+          <div class="adc"><div class="adl">Training</div><div class="adv">MA Sociology · Delhi School of Economics · 2009–2011</div></div>
+          <div class="adc"><div class="adl">Undergraduate</div><div class="adv">BA (H) Sociology · Hindu College, University of Delhi · 2006–2009</div></div>
+          <div class="adc"><div class="adl">Core Methods</div><div class="adv">Qualitative Research · Survey Design · SPSS · Mixed Methods · Budget Analysis · Capacity Building</div></div>
+          <div class="adc"><div class="adl">Geographies</div><div class="adv">Bihar · Karnataka · Assam · Jharkhand · UP · Kerala · Gujarat · Delhi · Pakistan · Ethiopia · Malaysia</div></div>
+          <div class="adc"><div class="adl">Key Funders</div><div class="adv">Malala Fund · UNICEF India · Commonwealth of Learning · CHRI London · Aangan India · GCE South Africa</div></div>
+          <div class="adc"><div class="adl">Career at CBPS</div><div class="adv">Research Associate → Senior RA → Research Advisor → Lead (Education &amp; Mixed Methods)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div><div class="fn">Neha Ghatak</div><div class="fb2">Research Advisor and Lead for Education and Mixed Methods at the Centre for Budget and Policy Studies, Bengaluru. Working at the intersections of education, gender, and empowerment since 2011.</div></div>
+  <div class="fc2"><h4>Navigate</h4><ul><li><a href="#impact">Impact</a></li><li><a href="#globe">Global Map</a></li><li><a href="#india">Field Presence</a></li><li><a href="#funders">Funders</a></li><li><a href="#works">Works</a></li><li><a href="#themes">Themes</a></li><li><a href="#timeline">Timeline</a></li><li><a href="#about">About</a></li></ul></div>
+  <div class="fc2"><h4>External</h4><ul><li><a href="https://cbps.in/our-team/" target="_blank">CBPS Profile</a></li><li><a href="https://journals.sagepub.com/doi/10.1177/24551333231201255" target="_blank">SAGE Article 2024</a></li><li><a href="https://www.routledge.com/Womens-Education-and-Empowerment-in-Rural-India/Jha-Ghatak-Menon-Dutta-Mahendiran/p/book/9781032653785" target="_blank">Routledge Book 1</a></li><li><a href="https://www.routledge.com/Open-and-Distance-Learning-in-Secondary-School-Education-in-India-Potentials-and-Limitations/Jha-Ghatak-Minni-Rajagopal-Mahendiran/p/book/9781032176628" target="_blank">Routledge Book 2</a></li><li><a href="https://econdse.academia.edu/NehaGhatak" target="_blank">Academia.edu</a></li></ul></div>
+</footer>
+<div class="fbot"><span>Neha Ghatak · Research Portfolio</span><span>Centre for Budget and Policy Studies · Bengaluru, India</span></div>
+
+<!-- ══════ MODALS ══════ -->
+
+<div class="mbg" id="m-bmp" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-bmp')">×</button><span class="mbadge">Action Research · Bihar · 2018–2022 · Malala Fund, USA</span><h2 class="mtitle">Empowerment-based Mentoring for Adolescent Children: Bihar Mentorship Project (BMP)</h2></div>
+  <div class="mbody">
+    <div class="msh">Overview</div><p class="mp">Four-year school-embedded action research across 10 schools in Patna and Muzaffarpur. Around 755 children in grades 6–9 participated in three in-class modules designed with a spiralling, transdisciplinary approach. Teachers trained in ERAC (Experience-Reflection-Action-Consolidation) framework.</p>
+    <div class="msh">COVID-19 Adaptation</div><p class="mp">When schools closed in 2020, BMP pivoted to a postcard-based learning model. Hand-drawn pre-stamped learning cards mailed to children with blank response cards — children responded with poems, drawings, songs, and letters, maintaining the programme's relational pedagogy through the pandemic.</p>
+    <div class="msh">8 Direct Outputs</div>
+    <ul class="mul"><li>Full action research report, CBPS (2022)</li><li>Building Resilient School Systems toolkit (2022)</li><li>In-School Mentoring Module handbook</li><li>Postcards: Learning through Letters (teaching materials)</li><li>Documentary: "You've Got Mail — Chitthi Aayi Hai" (YouTube)</li><li>SAGE JDPP article with Rajat Chaudhary (2024)</li><li>Chapter in GCE anthology, Johannesburg (2022)</li><li>State policy briefs for Bihar, Assam, Uttar Pradesh</li></ul>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://cbps.in/project/empowerment-based-mentoring-model-for-adolescent-girls-action-research-in-bihar/" target="_blank">View on CBPS</a><button class="mbtn out" onclick="closeModal('m-bmp')">Close</button></div>
+</div></div>
+
+<div class="mbg" id="m-wb" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-wb')">×</button><span class="mbadge">Book · Routledge · 2019 · ISBN 9780367137434</span><h2 class="mtitle">Women's Education and Empowerment in Rural India</h2></div>
+  <div class="mbody">
+    <div class="msh">Authors</div><p class="mp">Jyotsna Jha, Neha Ghatak, Niveditha Menon, Priyanka Dutta, Shreekanth Mahendiran</p>
+    <div class="msh">Summary</div><p class="mp">Three-year mixed-methods evaluation of the Mahila Samakhya programme in Bihar. Assesses impact on women from the most marginalised communities (Dalit, OBC, minority) across three Bihar districts. Uses an Economic Empowerment Index alongside qualitative fieldwork to measure political participation, self-efficacy, economic activity, and mobility.</p>
+    <div class="msh">Significance</div><p class="mp">One of the most rigorous longitudinal evaluations of a state-funded women's education programme in India. Extends into broader critiques of how social sector programmes are designed, assessed, and ultimately discontinued — with direct policy implications for programmes like Mahila Samakhya. Book was launched at IIMB's XIV International Conference on Public Policy and Management in August 2019.</p>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://www.routledge.com/Womens-Education-and-Empowerment-in-Rural-India/Jha-Ghatak-Menon-Dutta-Mahendiran/p/book/9781032653785" target="_blank">Routledge</a><button class="mbtn out" onclick="closeModal('m-wb')">Close</button></div>
+</div></div>
+
+<div class="mbg" id="m-odlb" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-odlb')">×</button><span class="mbadge">Book · Routledge · 2022 · Commonwealth of Learning, Canada</span><h2 class="mtitle">Open and Distance Learning in Secondary School Education in India: Potentials and Limitations</h2></div>
+  <div class="mbody">
+    <div class="msh">Authors</div><p class="mp">Jyotsna Jha, Neha Ghatak, Puja Minni, Shobhita Rajagopal, Shreekanth Mahendiran</p>
+    <div class="msh">Study Design</div><p class="mp">Large-scale empirical study of the National Institute of Open Schooling (NIOS). Telephone survey of close to 1000 graduates (2008–2012). Framework built on equity, efficiency, and effectiveness. Preceded by a 2015 paper presented at Pan-Commonwealth Forum 8, Kuala Lumpur (COL/OUM), titled "Tracing the Education and Employment Status of Open School Graduates in India."</p>
+    <div class="msh">Key Findings</div><ul class="mul"><li>81% of NIOS graduates gainfully employed</li><li>ODL enabled access for those excluded by economic, health, disability, and geographic constraints</li><li>Flexibility the primary driver of ODL adoption</li><li>Described as "first of its kind" comprehensive volume on ODL in Indian school education (Routledge)</li></ul>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://www.routledge.com/Open-and-Distance-Learning-in-Secondary-School-Education-in-India-Potentials-and-Limitations/Jha-Ghatak-Minni-Rajagopal-Mahendiran/p/book/9781032176628" target="_blank">Routledge</a><button class="mbtn out" onclick="closeModal('m-odlb')">Close</button></div>
+</div></div>
+
+<div class="mbg" id="m-ecd" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-ecd')">×</button><span class="mbadge">Project Report · UNICEF India · 2022 · 6 states</span><h2 class="mtitle">Protecting and Enhancing Early Childhood Development (ECD) during COVID-19 Crisis — Kerala, UP, Gujarat</h2></div>
+  <div class="mbody">
+    <div class="msh">Scope</div><p class="mp">India holds ~164 million children aged 0–6. With 38.4% of under-fives stunted and only 9.6% receiving adequate diet, ICDS's 32-million enrollment still reflects critical investment shortfalls. This project created an ideal ECD model using a quality framework, estimated investment shortfalls, and produced landscape reports for six states: UP, Kerala, Gujarat, Assam, Odisha, and Karnataka.</p>
+    <div class="msh">Methodology</div><ul class="mul"><li>12 ECD models studied through field visits across 3 states</li><li>State landscape reports for UP, Kerala, Gujarat, Assam, Odisha, Karnataka</li><li>Costing methodology developed from field insights</li><li>Conducted in consultation with Ministry of WCD and Health &amp; Family Welfare</li><li>National-level advocacy and capacity building component</li></ul>
+    <div class="msh">Funder</div><p class="mp">UNICEF India (Delhi). Coordinated with Ministry of Women and Child Development, Health &amp; Family Welfare, Social Justice &amp; Empowerment, Tribal Affairs, and Minority Affairs.</p>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://cbps.in/project/protecting-and-enhancing-early-childhood-development-ecd-during-covid-19-crisis-in-kerala-uttar-pradesh-and-gujarat/" target="_blank">View on CBPS</a><button class="mbtn out" onclick="closeModal('m-ecd')">Close</button></div>
+</div></div>
+
+<div class="mbg" id="m-pg" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-pg')">×</button><span class="mbadge">Article · SAGE JDPP · 2024 · with Rajat Chaudhary</span><h2 class="mtitle">Beyond the Classroom: Education as a Public Good, Social Justice and Critical Pedagogy</h2></div>
+  <div class="mbody">
+    <div class="msh">Argument</div><p class="mp">Economics-derived definitions of public goods — non-rival, non-excludable — are inadequate to describe what education owes contemporary societies. Social justice must be central to how education is defined as a public good. Indian education policies contain social justice in principle but require reimagining in practice.</p>
+    <div class="msh">Evidence Base</div><p class="mp">Four years of BMP fieldwork in Bihar. Shows how critical pedagogy — dialogue, contextual learning, disrupting cultures of silence — can actualise social justice in government schools serving marginalised and minority communities. One teacher described the ideal BMP classroom as one where the teacher speaks the least.</p>
+    <div class="msh">Theoretical Frame</div><ul class="mul"><li>Critique of public goods theory (economics)</li><li>UNESCO's humanistic vision of education and SDG 4</li><li>Critical and transformative pedagogy traditions (Freire)</li><li>Empirical BMP field evidence (Bihar, 2018–2022)</li></ul>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://journals.sagepub.com/doi/10.1177/24551333231201255" target="_blank">Read on SAGE</a><button class="mbtn out" onclick="closeModal('m-pg')">Close</button></div>
+</div></div>
+
+<div class="mbg" id="m-dp" onclick="closeBg(event)"><div class="mbox">
+  <div class="mtop"><button class="mcls" onclick="closeModal('m-dp')">×</button><span class="mbadge">Project Report · CHRI London · 2014 · Delhi</span><h2 class="mtitle">An Analysis of Delhi Police Budgets and its Implications for Women Citizens</h2></div>
+  <div class="mbody">
+    <div class="msh">Overview</div><p class="mp">Micro-study of the Delhi Police budgeting process with a particular focus on the linkage between police spending and responses to crimes against women. Component analysis of budget allocations and expenditures over three years, with district-level breakdown.</p>
+    <div class="msh">Objectives</div><ul class="mul"><li>Component analysis of budget allocations and expenditures over 3 years</li><li>Mapping the planning, budgeting, approval, and fund-flow process</li><li>District-level analysis linking spending to crime rates, especially crimes against women</li><li>Analysing resource mobilisation in hot-spot areas for crimes against women</li><li>Transparency and accountability audit of data availability</li></ul>
+    <div class="msh">Funder</div><p class="mp">Commonwealth Human Rights Initiative (CHRI), London. Findings presented at CBPS Annual Seminars.</p>
+  </div>
+  <div class="mft"><a class="mbtn" href="https://cbps.in/project/an-analysis-of-delhi-police-budgets-and-its-implications-for-women-citizens/" target="_blank">View on CBPS</a><button class="mbtn out" onclick="closeModal('m-dp')">Close</button></div>
+</div></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+
+<script>
+/* ─────────────── DATA ─────────────── */
+
+const FUNDERS = [
+  { name:'Malala Fund', country:'USA', color:'#b85c2a', type:'International NGO', works:4, desc:'Bihar Mentorship Project (4 years), COVID-19 multi-country study, circular review' },
+  { name:'UNICEF India', country:'India', color:'#2d5a8a', type:'UN Agency', works:3, desc:'ECD COVID-19 study (Kerala, UP, Gujarat), IEC budgets 5-state study' },
+  { name:'Commonwealth of Learning', country:'Canada', color:'#3a6b4f', type:'Intergovernmental', works:3, desc:'NIOS ODL tracer study, ODL book research, Pan-Commonwealth Forum 8' },
+  { name:'CHRI London', country:'UK', color:'#c8880a', type:'Human Rights NGO', works:1, desc:'Delhi Police Budget analysis — crimes against women (2014)' },
+  { name:'Global Campaign for Education', country:'South Africa', color:'#6b3a7a', type:'Civil Society', works:1, desc:'Transformative Education anthology (2022, Johannesburg)' },
+  { name:'Aangan India', country:'India', color:'#b85c2a', type:'NGO', works:1, desc:'Adolescent girls dropout study — Jharkhand (2025, ongoing)' },
+  { name:'Routledge / Taylor & Francis', country:'UK', color:'#3a6b4f', type:'Academic Publisher', works:2, desc:'Women\'s Education book (2019), ODL in Secondary Education book (2022)' },
+  { name:'CBPS Self-funded', country:'India', color:'#7a7469', type:'Research Institution', works:6, desc:'Multiple CBPS-initiated projects and publications' },
+  { name:'Gates Foundation & Rohini Nilekani', country:'USA/India', color:'#c8880a', type:'Philanthropic', works:1, desc:'Foundational learning scoping study (2022)' },
+  { name:'World Bank (STARS)', country:'USA', color:'#2d5a8a', type:'Multilateral', works:1, desc:'STARS decentralised educational planning programme (2023)' },
+  { name:'SAGE Publications', country:'UK', color:'#6b3a7a', type:'Academic Publisher', works:1, desc:'Journal of Development Policy and Practice article (2024)' },
+];
+
+const INDIA_STATES = {
+  br: { name:'Bihar', color:'#b85c2a', pin:'#b85c2a',
+    works:[
+      { t:'Bihar Mentorship Project (BMP)', f:'Malala Fund, USA', y:'2018–2022' },
+      { t:"Women's Education & Empowerment in Rural India (Mahila Samakhya evaluation)", f:'CBPS/Routledge', y:'2019' },
+      { t:'COVID-19 gendered impact policy brief', f:'Malala Fund', y:'2020' },
+      { t:'Life in the Time of COVID-19 report (Bihar component)', f:'Malala Fund', y:'2020' },
+      { t:'Teachers training workshop & advocacy (Bihar Dept. of Education)', f:'Malala Fund', y:'2021' },
+    ]},
+  jh: { name:'Jharkhand', color:'#6b3a7a', pin:'#6b3a7a',
+    works:[
+      { t:"Dropout Trajectories & Resilience Factors among Adolescent Girls (Aangan India)", f:'Aangan India', y:'2025 ongoing' },
+    ]},
+  ka: { name:'Karnataka', color:'#3a6b4f', pin:'#3a6b4f',
+    works:[
+      { t:'CBPS institutional base — all research coordination', f:'', y:'Since 2011' },
+      { t:'Community Education on Gender & Diversity in Karnataka Public Libraries', f:'CBPS', y:'2024' },
+      { t:'ECD landscape report (Karnataka)', f:'UNICEF India', y:'2022' },
+      { t:'STARS decentralised educational planning (multi-state, led from Bengaluru)', f:'World Bank', y:'2023' },
+    ]},
+  as: { name:'Assam', color:'#2d5a8a', pin:'#2d5a8a',
+    works:[
+      { t:'COVID-19 gendered impact policy brief (Assam)', f:'Malala Fund', y:'2020' },
+      { t:'IEC budget study — Samagra Shiksha (Assam component)', f:'UNICEF India', y:'2022' },
+    ]},
+  up: { name:'Uttar Pradesh', color:'#c8880a', pin:'#c8880a',
+    works:[
+      { t:'COVID-19 gendered impact policy brief (UP)', f:'Malala Fund', y:'2020' },
+      { t:'ECD during COVID-19 — field visits and model documentation', f:'UNICEF India', y:'2022' },
+      { t:'ECD landscape report (UP)', f:'UNICEF India', y:'2022' },
+    ]},
+  kl: { name:'Kerala', color:'#3a6b4f', pin:'#3a6b4f',
+    works:[
+      { t:'ECD during COVID-19 — field visits and model documentation', f:'UNICEF India', y:'2022' },
+      { t:'ECD landscape report (Kerala)', f:'UNICEF India', y:'2022' },
+    ]},
+  gj: { name:'Gujarat', color:'#3a6b4f', pin:'#3a6b4f',
+    works:[
+      { t:'ECD during COVID-19 — field visits and model documentation', f:'UNICEF India', y:'2022' },
+      { t:'ECD landscape report (Gujarat)', f:'UNICEF India', y:'2022' },
+    ]},
+  dl: { name:'Delhi (National Capital)', color:'#b85c2a', pin:'#b85c2a',
+    works:[
+      { t:'Delhi Police Budget analysis — crimes against women', f:'CHRI, London', y:'2014' },
+      { t:'ECD policy consultations (Ministry of WCD, Health & Family Welfare)', f:'UNICEF India', y:'2022' },
+    ]},
+};
+
+const WORKS = [
+  { id:'w1', y:2025, type:'report', title:'Dropout Trajectories and Resilience Factors among Adolescent Girls in Jharkhand', co:'CBPS / Aangan India', venue:'CBPS · Ongoing', funder:'Aangan India', themes:['gender','action'], geo:'Jharkhand', url:'https://cbps.in/project/adolescent-girls-retention-in-schools-jharkhand/', modal:null, abs:'Ongoing evaluation of Aangan India\'s School and Safety Model. Longitudinal tracking of dropout and resilience factors for adolescent girls across 5 blocks in 2 Jharkhand districts. Survivor-centred, mixed-methods.' },
+  { id:'w2', y:2024, type:'article', title:'Beyond the Classroom: Education as a Public Good, Social Justice and Critical Pedagogy', co:'with R. Chaudhary', venue:'Journal of Development Policy and Practice (SAGE)', funder:'CBPS / Malala Fund', themes:['pedagogy','action'], geo:'Bihar / National', url:'https://journals.sagepub.com/doi/10.1177/24551333231201255', modal:'m-pg', abs:'Argues economics-derived public goods theory is inadequate for education. Critical pedagogy — via BMP evidence — can actualise social justice in government schools.' },
+  { id:'w3', y:2024, type:'report', title:'Community Education on Gender and Diversity in Karnataka Public Libraries', co:'CBPS Team', venue:'CBPS', funder:'CBPS', themes:['gender','education'], geo:'Karnataka', url:'https://cbps.in/project/community-education-on-gender-and-diversity-in-karnataka-public-libraries/', modal:null, abs:'Maps public libraries as non-formal gender and diversity education sites in Karnataka. Co-designed curriculum with local facilitators. Pilot approved by Karnataka Library Authority.' },
+  { id:'w4', y:2023, type:'report', title:'Strengthening Decentralised Educational Planning through STARS', co:'CBPS Team', venue:'CBPS / World Bank STARS', funder:'World Bank', themes:['education'], geo:'Multi-state', url:'https://cbps.in/project/strengthening-decentralised-educational-planning-through-stars/', modal:null, abs:'Six-state World Bank STARS programme. Strengthening school-level planning through UDISE data and participatory tools. 400+ district planning officers trained.' },
+  { id:'w5', y:2022, type:'book', title:'Open and Distance Learning in Secondary School Education in India: Potentials and Limitations', co:'with J. Jha, P. Minni, S. Rajagopal, S. Mahendiran', venue:'Routledge', funder:'Commonwealth of Learning, Canada', themes:['odl','education'], geo:'Multi-state / Malaysia', url:'https://www.routledge.com/Open-and-Distance-Learning-in-Secondary-School-Education-in-India-Potentials-and-Limitations/Jha-Ghatak-Minni-Rajagopal-Mahendiran/p/book/9781032176628', modal:'m-odlb', abs:'Large-scale study of NIOS graduates. 81% employed. ODL enables access for those excluded by economic, health, and structural constraints. First comprehensive volume on ODL in Indian school education.' },
+  { id:'w6', y:2022, type:'chapter', title:'Developing Mentoring Approaches for Transformative Education: Context and Challenges', co:'with N. Menon, J. Jha', venue:'Transformative Education: Meaning and Policy Implications · Global Campaign for Education, Johannesburg', funder:'GCE / Malala Fund', themes:['pedagogy','action','gender'], geo:'Bihar / South Africa', url:'https://cbps.in/publications/developing-mentoring-approaches-for-transformative-education-context-and-challenges/', modal:null, abs:'Published in GCE anthology edited by Villalobos and Pérez Murcia. Documents challenges of implementing mentoring for transformative education in Bihar. Pages 74–89.' },
+  { id:'w7', y:2022, type:'report', title:'Empowerment-based Mentoring Model for Adolescent Children: Action Research in Bihar', co:'CBPS / Malala Fund', venue:'CBPS', funder:'Malala Fund, USA', themes:['action','gender','pedagogy'], geo:'Bihar', url:'https://cbps.in/publications/empowerment-based-mentoring-model-for-adolescent-children-action-research-in-bihar/', modal:'m-bmp', abs:'Four-year action research report. 755 children. 10 schools. ERAC framework. Postcard learning during COVID-19. 8 direct outputs including documentary film.' },
+  { id:'w8', y:2022, type:'toolkit', title:'Building Resilient School Systems for Education in Emergencies: A Comprehensive Toolkit', co:'CBPS Team', venue:'CBPS', funder:'Malala Fund, USA', themes:['emergency','pedagogy'], geo:'India / Pakistan / Ethiopia', url:'https://cbps.in/publications/building-resilient-school-systems-for-comprehensive-response-to-education-in-emergencies-a-comprehensive-toolkit/', modal:null, abs:'Practitioner toolkit drawing on BMP COVID adaptation and global emergency examples. Used to train enumerators in Pakistan and Ethiopia.' },
+  { id:'w9', y:2022, type:'report', title:'Protecting and Enhancing Early Childhood Development (ECD) during COVID-19 — Kerala, UP, Gujarat', co:'Ghatak, UC, Chatterjee, Shah, and others', venue:'CBPS / UNICEF India', funder:'UNICEF India', themes:['ecd','education'], geo:'Kerala / UP / Gujarat / 6 states', url:'https://cbps.in/project/protecting-and-enhancing-early-childhood-development-ecd-during-covid-19-crisis-in-kerala-uttar-pradesh-and-gujarat/', modal:'m-ecd', abs:'12 ECD models studied. 6 state landscape reports. Investment shortfall analysis. Ministry of WCD consultations. 164 million children under-6 in India.' },
+  { id:'w10', y:2022, type:'toolkit', title:'In-School Mentoring Module: Handbook of Tools, Activities, and Games', co:'CBPS Team', venue:'CBPS', funder:'Malala Fund', themes:['action','pedagogy'], geo:'Bihar', url:'https://cbps.in/', modal:null, abs:'Pedagogical handbook co-developed with BMP teachers and mentors. Three modules for adolescent girls and boys. Spiralling, transdisciplinary approach using ERAC framework.' },
+  { id:'w11', y:2022, type:'toolkit', title:'Postcards: Learning through Letters', co:'CBPS Team', venue:'CBPS', funder:'Malala Fund', themes:['emergency','pedagogy'], geo:'Bihar', url:'https://cbps.in/publications/postcards-learning-through-letters/', modal:null, abs:'Teaching-learning materials for BMP during COVID-19 school closures. Pre-stamped response cards; children responded with drawings, poems, and letters.' },
+  { id:'w12', y:2019, type:'book', title:"Women's Education and Empowerment in Rural India", co:'with J. Jha, N. Menon, P. Dutta, S. Mahendiran', venue:'Routledge', funder:'CBPS', themes:['gender','education'], geo:'Bihar', url:'https://www.routledge.com/Womens-Education-and-Empowerment-in-Rural-India/Jha-Ghatak-Menon-Dutta-Mahendiran/p/book/9781032653785', modal:'m-wb', abs:'Three-year mixed-methods Mahila Samakhya evaluation in Bihar. Economic Empowerment Index + qualitative fieldwork. Dalit, OBC, minority communities. Launched at IIMB, August 2019.' },
+  { id:'w13', y:2020, type:'report', title:'Life in the Time of COVID-19: Mapping the Impact on School-Going Children in India', co:'CBPS Team · 5-State Study', venue:'CBPS', funder:'Malala Fund', themes:['emergency','gender'], geo:'India / Pakistan / Ethiopia', url:'https://cbps.in/', modal:null, abs:'National report from 5-state COVID-impact study. Ghatak coordinated field partners in Pakistan and Ethiopia. Gendered framing of school closures and learning disruption.' },
+  { id:'w14', y:2020, type:'brief', title:'Gendered Impact of COVID-19 on Education: National + State Briefs (Bihar, Assam, UP)', co:'CBPS Team', venue:'CBPS', funder:'Malala Fund', themes:['emergency','gender'], geo:'Bihar / Assam / UP / India', url:'https://cbps.in/', modal:null, abs:'Policy brief series. National brief plus state-level briefs for Bihar, Assam, and Uttar Pradesh. Also included review of COVID government circulars from Central Govt., UP, Bihar, and Assam on rights and safe school re-opening.' },
+  { id:'w15', y:2020, type:'report', title:'The Effect of the COVID-19 Pandemic and Economic Distress on Education: A View from the Margins', co:'CBPS Team', venue:'CBPS', funder:'Malala Fund', themes:['emergency','education'], geo:'India', url:'https://cbps.in/', modal:null, abs:'Examines how pandemic economic distress intersects with structural educational exclusion for marginalised communities.' },
+  { id:'w16', y:2020, type:'media', title:'What a Survey of Children in Bihar Revealed About Online Schooling', co:'with J. Jha', venue:'The Wire · May 25, 2020', funder:'', themes:['emergency','education'], geo:'Bihar', url:'https://thewire.in/', modal:null, abs:'Published in The Wire. Draws on BMP survey data to examine what online schooling meant for children in Bihar during COVID-19 closures.' },
+  { id:'w17', y:2019, type:'report', title:'A Study on Community Engagement with Schools in Five States', co:'CBPS Team', venue:'CBPS', funder:'CBPS', themes:['education'], geo:'Multi-state', url:'https://cbps.in/', modal:null, abs:'Examines how communities engage with schools in five Indian states. Public service delivery and governance focus.' },
+  { id:'w18', y:2022, type:'report', title:'Analysis of IEC Budgets: Five Nationally Important Schemes across Five States', co:'CBPS Team (Sowmya, Chatterjee, D\'Souza, Shah, and others)', venue:'CBPS / UNICEF India', funder:'UNICEF India', themes:['education','ecd'], geo:'Assam / Maharashtra / Odisha / Rajasthan / Tamil Nadu', url:'https://cbps.in/project/analysis-of-information-education-and-communication-iec-budgets-expenditure-and-the-approach-of-five-nationally-important-schemes-across-five-states/', modal:null, abs:'IEC cycle analysis for 5 CSS schemes (NHM, POSHAN 2.0, Jal Jeevan Mission, NRLM, Samagra Shiksha) across Assam, Maharashtra, Odisha, Rajasthan, Tamil Nadu. Budget analysis and CBO engagement.' },
+  { id:'w19', y:2017, type:'article', title:'Understanding the Profile, Motivations and Current Status of Academic Graduates through Open and Distance Schooling in India', co:'with J. Jha, S. Mahendiran', venue:'Journal of Learning for Development, 4(2) · Commonwealth of Learning', funder:'Commonwealth of Learning, Canada', themes:['odl','education'], geo:'Multi-state', url:'https://jl4d.org/index.php/ejl4d/article/view/202', modal:null, abs:'Telephone survey of ~1000 NIOS graduates. 81% employed. Flexibility primary motivation for ODL. Supported by Commonwealth of Learning, Canada.' },
+  { id:'w20', y:2015, type:'chapter', title:'Tracing the Education and Employment Status of Open School Graduates in India', co:'with S. Mahendiran', venue:'Pan-Commonwealth Forum 8 · COL/Open University Malaysia · Kuala Lumpur', funder:'Commonwealth of Learning, Canada', themes:['odl','education'], geo:'Malaysia / India', url:'https://oasis.col.org/handle/11599/2629', modal:null, abs:'Conference paper at PCF8, Kuala Lumpur. Precursor to the JL4D article and ODL book. Presents tracer study findings on NIOS graduates\' employment and education outcomes.' },
+  { id:'w21', y:2018, type:'report', title:'Analysing Secondary Education Systems in India', co:'CBPS Team', venue:'CBPS', funder:'CBPS', themes:['education'], geo:'Multi-state', url:'https://cbps.in/', modal:null, abs:'Analysis of secondary education systems across Indian states. Access, quality, and governance focus.' },
+  { id:'w22', y:2017, type:'report', title:'Costing Early Childhood Development for Quality Interventions in India', co:'CBPS Team', venue:'CBPS', funder:'Gates Foundation / Rohini Nilekani Philanthropies', themes:['ecd','education'], geo:'Multi-state', url:'https://cbps.in/', modal:null, abs:'Cost analysis of quality ECD interventions. Multi-state scope. Precursor work to the UNICEF-funded ECD COVID study.' },
+  { id:'w23', y:2016, type:'report', title:"How Open is Open School in India? A Learners' Perspective", co:'with P. Minni, P. Pancharatnam, S. Rajgopal, J. Jha', venue:"Pan-Commonwealth Forum 8 · COL · Kuala Lumpur", funder:'Commonwealth of Learning, Canada', themes:['odl'], geo:'Multi-state / Malaysia', url:'https://cbps.in/', modal:null, abs:"Learner-centred assessment of NIOS accessibility and openness. Presented at Pan-Commonwealth Forum 8, Kuala Lumpur. Partner paper to the employment tracer study." },
+  { id:'w24', y:2014, type:'report', title:'An Analysis of Delhi Police Budgets and its Implications for Women Citizens', co:'with J. Jha, Shanmuga Priya', venue:'CBPS / Commonwealth Human Rights Initiative', funder:'CHRI, London', themes:['police','gender'], geo:'Delhi', url:'https://cbps.in/project/an-analysis-of-delhi-police-budgets-and-its-implications-for-women-citizens/', modal:'m-dp', abs:'Micro-study of Delhi Police budgeting with focus on crimes against women. 3-year component analysis, district-level breakdown, fund-flow mapping, transparency audit.' },
+  { id:'w25', y:2020, type:'book', title:'Teachers and Teaching Profession in South Asia', co:'CBPS Contribution', venue:'Commonwealth of Learning / CBPS', funder:'Commonwealth of Learning', themes:['education'], geo:'South Asia', url:'https://cbps.in/publications/teachers-and-teaching-profession-in-south-asia/', modal:null, abs:'CBPS contribution to regional study of teachers and teaching profession across South Asian contexts. Commonwealth of Learning publication.' },
+  { id:'w26', y:2022, type:'toolkit', title:'Review of COVID Government Circulars: Rights & School Re-opening (UP, Bihar, Assam)', co:'CBPS / Malala Fund Champions Network', venue:'CBPS / Malala Fund', funder:'Malala Fund', themes:['emergency','education'], geo:'Bihar / Assam / UP / India', url:'https://cbps.in/', modal:null, abs:'Detailed review of COVID-19 government circulars from Central Govt., UP, Bihar, and Assam through the lens of children\'s rights and safe school re-opening protocols.' },
+];
+
+const THEMES = [
+  { id:'education', name:'Inclusion in Education', icon:'M4 10h24M4 18h24M4 14h16', desc:'How do educational structures exclude — and how can they be redesigned? Spans ECD, primary, secondary, ODL, and decentralised planning. Ghatak always asks who the system is not reaching.', works:['w5','w17','w18','w19','w21','w22','w23','w25','w26','w4','w3'] },
+  { id:'gender', name:'Gender & Empowerment', icon:'M16 4a8 8 0 100 16 8 8 0 000-16zM10 24c0-3.3 2.7-6 6-6s6 2.7 6 6', desc:'From rural women in Mahila Samakhya to adolescent girls navigating dropout, to women navigating police non-response — the gendered architecture of exclusion runs through all of this work.', works:['w6','w7','w12','w13','w14','w1','w24','w3'] },
+  { id:'odl', name:'Open Distance Learning', icon:'M6 8l10-4 10 4v12l-10 4L6 20z', desc:'A sustained inquiry into whether ODL systems genuinely serve excluded learners or replicate the hierarchies of regular schooling. From 2014 to 2022, consistently asks who ODL is actually for.', works:['w5','w19','w20','w23'] },
+  { id:'emergency', name:'Education in Emergencies', icon:'M16 3L4 20h24zM16 12v4M16 18v1', desc:'COVID-19 forced BMP to reinvent itself with postcards. The resulting toolkit drew on global emergency examples across Pakistan and Ethiopia, creating a replicable framework for education continuity.', works:['w8','w11','w13','w14','w15','w16','w26'] },
+  { id:'pedagogy', name:'Critical Pedagogy', icon:'M8 20l8-16 8 16M11 14h10', desc:'How can teaching become a tool for social justice? ERAC, dialogue-based modules, and community embeddedness — the pedagogical core of BMP and the theoretical core of the SAGE article.', works:['w6','w7','w8','w10','w11','w2'] },
+  { id:'ecd', name:'Early Childhood Development', icon:'M8 24c0-4.4 3.6-8 8-8s8 3.6 8 8M16 12c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z', desc:'Investment shortfalls, quality frameworks, and the ICDS ecosystem. The ECD work (UNICEF-funded) connects to an earlier costing study (Gates-funded), forming a coherent body of research on India\'s youngest children.', works:['w9','w22'] },
+];
+
+const TL_EVENTS = [
+  { y:'2011', title:'Joined CBPS as Research Associate', funder:'', geo:'Bengaluru', desc:'MA Sociology from Delhi School of Economics. Early work on education equity, public service delivery, and internal migration across India.', outputs:[] },
+  { y:'2014', title:'Delhi Police Budget Study — Crimes against Women', funder:'CHRI, London', geo:'Delhi', desc:'Micro-study of Delhi Police budgeting process. 3-year budget analysis with district-level breakdown examining the link between spending and crimes against women. Funded by Commonwealth Human Rights Initiative, London.', outputs:['CBPS research report (2014)','Presented at CBPS Annual Seminar'] },
+  { y:'2015–16', title:'ODL Research: Pan-Commonwealth Forum + NIOS Tracer Study', funder:'Commonwealth of Learning, Canada', geo:'India / Kuala Lumpur', desc:'Large-scale telephone survey of ~1000 NIOS graduates across multiple Indian states. Presented at Pan-Commonwealth Forum 8, Kuala Lumpur (COL/Open University Malaysia). Forms the foundation for the 2017 journal article and 2022 Routledge book.', outputs:['PCF8 paper, Kuala Lumpur (2015)','JL4D article (2017)'] },
+  { y:'2017', title:'ODL & ECD Research Projects', funder:'COL Canada / Gates Foundation', geo:'Multi-state India', desc:'NIOS JL4D journal article published (with Jha and Mahendiran). Costing ECD study also active, examining quality frameworks and investment gaps — groundwork for the 2022 UNICEF-funded ECD project.', outputs:['JL4D article, 4(2) (2017)','ECD costing study (Gates Foundation)'] },
+  { y:'2018', title:'Bihar Mentorship Project begins', funder:'Malala Fund, USA', geo:'Patna · Muzaffarpur', desc:'Initiates 4-year school-embedded action research. 10 schools. 755 adolescents. ERAC framework. Teachers trained in critical pedagogy and contextual learning over four years.', outputs:[] },
+  { y:'2019', title:'Routledge Book: Women\'s Education & Empowerment in Rural India', funder:'CBPS / Routledge', geo:'Bihar · National', desc:"Co-authored book from three-year Mahila Samakhya evaluation. Economic Empowerment Index + qualitative fieldwork. Launched at IIMB's XIV International Conference on Public Policy and Management, August 2019.", outputs:['Routledge book (ISBN 9780367137434)','IIMB book launch (August 2019)'] },
+  { y:'2020', title:'COVID-19 Response: Postcards + 5-state + Pakistan/Ethiopia', funder:'Malala Fund', geo:'India · Pakistan · Ethiopia', desc:'Schools close. BMP adapts to postcard-based learning. Ghatak coordinates field partners in Pakistan and Ethiopia for comparative COVID study. Produces national report, 3 state policy briefs, government circular review, and Wire article.', outputs:['COVID 5-state national report','State briefs: Bihar, Assam, UP','Government circular review','The Wire article (May 2020)','Postcard teaching materials'] },
+  { y:'2022', title:'BMP culmination + ECD study + ODL book + IEC study', funder:'Malala Fund · UNICEF India · COL · Routledge', geo:'Bihar · Kerala · UP · Gujarat · National', desc:'Most productive research year. BMP produces final report, resilience toolkit, in-school handbook, postcards, and documentary film. ECD COVID study published (UNICEF-funded, 6 states). ODL Routledge book published. IEC budget study across 5 states (UNICEF). GCE chapter published (Johannesburg).', outputs:['Routledge ODL book (2022)','BMP action research report','Resilience toolkit','Mentoring handbook','Documentary: "You\'ve Got Mail"','ECD COVID study (UNICEF)','IEC 5-state study (UNICEF)','GCE book chapter (Johannesburg)'] },
+  { y:'2023–24', title:'SAGE JDPP article + Lead for Education & Mixed Methods + STARS', funder:'CBPS / World Bank', geo:'Bengaluru · National', desc:'Peer-reviewed SAGE article theorises BMP evidence within education-as-public-good and critical pedagogy frameworks (with Rajat Chaudhary). Formally recognised as Lead for Education and Mixed Methods. STARS educational planning programme active across 6 states.', outputs:['SAGE JDPP article (2024)','STARS planning programme (2023)','Karnataka public libraries project (2024)'] },
+  { y:'2025', title:'Jharkhand dropout evaluation — ongoing', funder:'Aangan India', geo:'Jharkhand', desc:'Longitudinal evaluation of Aangan India\'s School and Safety Model across 5 blocks in 2 Jharkhand districts. Tracks dropout trajectories and resilience factors for adolescent girls through a survivor-centred, mixed-methods lens.', outputs:['In progress'] },
+];
+
+/* ─────────────── INIT ─────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  initCounters(); initHeroTags(); initWorks(); initFunders();
+  initThemes(); initTimeline();
+  initPartnerships();
+  initIndiaMap();
+  initReadingBar(); initNav();
+});
+
+/* ── Reading bar ── */
+function initReadingBar() {
+  window.addEventListener('scroll', () => {
+    const max = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('rbar').style.width = (window.scrollY / max * 100) + '%';
+  });
+}
+
+/* ── Nav highlight ── */
+function initNav() {
+  const ids = ['impact','globe','india','funders','works','themes','timeline','about'];
+  window.addEventListener('scroll', () => {
+    const pos = window.scrollY + 70;
+    let cur = '';
+    ids.forEach(id => { const el = document.getElementById(id); if (el && el.offsetTop <= pos) cur = id; });
+    ids.forEach(id => { const a = document.getElementById('n-' + id); if (a) a.classList.toggle('on', id === cur); });
+  });
+
+  // Hamburger toggle
+  const burger = document.getElementById('tb-burger');
+  const nav    = document.getElementById('tb-nav');
+  if (burger && nav) {
+    burger.addEventListener('click', () => {
+      nav.classList.toggle('open');
+      burger.classList.toggle('open');
+    });
+    // Close menu when a nav link is tapped
+    nav.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        nav.classList.remove('open');
+        burger.classList.remove('open');
+      });
+    });
+  }
+}
+
+/* ── Counters ── */
+function initCounters() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target; const tgt = parseInt(el.dataset.target);
+      let v = 0; const step = Math.max(1, Math.floor(tgt / 35));
+      const iv = setInterval(() => {
+        v = Math.min(v + step, tgt);
+        el.textContent = tgt >= 1000 ? v.toLocaleString() + '+' : v + (tgt >= 4 && tgt < 100 ? '+' : '');
+        if (v >= tgt) { el.textContent = tgt >= 1000 ? tgt.toLocaleString() + '+' : tgt + (tgt >= 4 ? '+' : ''); clearInterval(iv); }
+      }, 28);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('[data-target]').forEach(n => obs.observe(n));
+}
+
+/* ── Hero tags ── */
+function initHeroTags() {
+  document.querySelectorAll('.htag').forEach(t => {
+    t.addEventListener('click', () => {
+      t.classList.toggle('on');
+      document.querySelectorAll(`.hl2[data-t="${t.dataset.t}"]`).forEach(h => h.classList.toggle('lit'));
+    });
+  });
+  document.querySelectorAll('.hl2').forEach(h => {
+    h.addEventListener('mouseenter', () => { document.querySelectorAll(`.htag[data-t="${h.dataset.t}"]`).forEach(t => t.style.borderColor = 'var(--accent)'); });
+    h.addEventListener('mouseleave', () => { document.querySelectorAll('.htag').forEach(t => { if (!t.classList.contains('on')) t.style.borderColor = ''; }); });
+  });
+}
+
+/* ── Works table ── */
+let activeF = 'all';
+function initWorks() { renderWorks(WORKS); }
+function renderWorks(list) {
+  const tb = document.getElementById('wbody'); tb.innerHTML = '';
+  list.forEach(w => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="td-yr">${w.y}</td><td class="td-ty"><span class="pill ${w.type}">${w.type}</span></td>
+    <td><div class="td-ti">${w.title}</div><div class="td-co">${w.co}</div>${w.funder ? `<div class="td-fu">${w.funder}</div>` : ''}</td>
+    <td class="td-ve">${w.venue}</td>`;
+    tr.addEventListener('click', () => expandRow(w, tr));
+    tb.appendChild(tr);
+    const exp = document.createElement('tr'); exp.className = 'row-exp'; exp.id = 'ex-' + w.id;
+    exp.innerHTML = `<td colspan="4"><div class="exp-inner">
+      <div><div class="exp-lbl">Abstract</div><div class="exp-txt">${w.abs}</div>${w.url ? `<a class="exp-link" href="${w.url}" target="_blank" onclick="event.stopPropagation()">View source →</a>` : ''}</div>
+      <div><div class="exp-lbl">Themes</div><div class="exp-txt">${w.themes.map(t => { const th = THEMES.find(x => x.id === t); return th ? th.name : t; }).join(' · ')}</div>
+      ${w.geo ? `<div class="exp-lbl" style="margin-top:.75rem">Geography</div><div class="exp-txt">${w.geo}</div>` : ''}
+      ${w.modal ? `<button onclick="openModal('${w.modal}');event.stopPropagation()" style="font-family:var(--fm);font-size:10px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;margin-top:.75rem;letter-spacing:.1em;text-transform:uppercase">Read full entry →</button>` : ''}</div>
+    </div></td>`;
+    tb.appendChild(exp);
+  });
+  document.getElementById('wcount').textContent = list.length + ' item' + (list.length !== 1 ? 's' : '');
+}
+let openExp = null;
+function expandRow(w, tr) {
+  const exp = document.getElementById('ex-' + w.id);
+  if (openExp && openExp !== exp) openExp.classList.remove('open');
+  exp.classList.toggle('open');
+  openExp = exp.classList.contains('open') ? exp : null;
+}
+function setF(type, btn) {
+  activeF = type;
+  document.querySelectorAll('.filt').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  filterWorks();
+}
+function filterWorks() {
+  const q = document.getElementById('wsearch').value.toLowerCase();
+  const filtered = WORKS.filter(w => {
+    const tm = activeF === 'all' || w.type === activeF;
+    const txt = [w.title, w.co, w.venue, w.abs, w.y, w.funder || '', w.geo || '', ...w.themes].join(' ').toLowerCase();
+    return tm && (!q || txt.includes(q));
+  });
+  renderWorks(filtered);
+}
+
+/* ── Funders ── */
+function initFunders() {
+  const grid = document.getElementById('funder-grid');
+  FUNDERS.forEach(f => {
+    const div = document.createElement('div'); div.className = 'fc';
+    div.innerHTML = `<div class="fc-name"><span class="fc-flag" style="background:${f.color}"></span>${f.name}</div>
+    <div class="fc-country">${f.country} · ${f.type}</div>
+    <div class="fc-works">${f.works} work${f.works !== 1 ? 's' : ''} funded</div>
+    <div class="fc-type">${f.desc}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* ── Themes ── */
+function initThemes() {
+  const sb = document.getElementById('ts-sb'); const panels = document.getElementById('ts-panels');
+  THEMES.forEach((t, i) => {
+    const btn = document.createElement('button'); btn.className = 'theme-btn' + (i === 0 ? ' ta' : ''); btn.dataset.id = t.id;
+    btn.innerHTML = `<svg class="tb-icon" viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="1.2"><path d="${t.icon}"/></svg>
+    <div><div class="tb-nm">${t.name}</div><div class="tb-ct">${t.works.length} works</div></div>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('ta'));
+      document.querySelectorAll('.ts-panel').forEach(p => p.classList.remove('tpa'));
+      btn.classList.add('ta'); document.getElementById('tp-' + t.id).classList.add('tpa');
+    });
+    sb.appendChild(btn);
+    const panel = document.createElement('div'); panel.className = 'ts-panel' + (i === 0 ? ' tpa' : ''); panel.id = 'tp-' + t.id;
+    const wks = WORKS.filter(w => t.works.includes(w.id)).sort((a, b) => b.y - a.y);
+    panel.innerHTML = `<h3 class="tp-title">${t.name}</h3><p class="tp-desc">${t.desc}</p>
+    <div class="tw-list">${wks.map(w => `<div class="tw-row" onclick="${w.modal ? `openModal('${w.modal}')` : w.url ? `window.open('${w.url}','_blank')` : ''}">
+      <span class="twr-y">${w.y}</span><span style="width:80px;flex-shrink:0"><span class="pill ${w.type}" style="font-size:8px">${w.type}</span></span>
+      <span class="twr-t">${w.title}</span><span class="twr-f">${w.funder || ''}</span>
+    </div>`).join('')}</div>`;
+    panels.appendChild(panel);
+  });
+}
+
+/* ── Timeline ── */
+function initTimeline() {
+  const ynav = document.getElementById('tl-ynav'); const cards = document.getElementById('tl-cards');
+  TL_EVENTS.forEach((ev, i) => {
+    const yb = document.createElement('button'); yb.className = 'tl-yb' + (i === 0 ? ' tl-on' : ''); yb.textContent = ev.y;
+    yb.addEventListener('click', () => {
+      document.querySelectorAll('.tl-yb').forEach(b => b.classList.remove('tl-on')); yb.classList.add('tl-on');
+      document.getElementById('tlc-' + i).scrollIntoView({ behavior:'smooth', block:'nearest' });
+    });
+    ynav.appendChild(yb);
+    const card = document.createElement('div'); card.className = 'tl-c'; card.id = 'tlc-' + i;
+    card.innerHTML = `<div class="tl-cy">${ev.y}${ev.funder ? ' · ' + ev.funder : ''}${ev.geo ? ' · ' + ev.geo : ''}</div>
+    <div class="tl-ct">${ev.title}</div>
+    <div class="tl-cm">${ev.geo ? `<span>${ev.geo}</span>` : ''}${ev.funder ? `<span>${ev.funder}</span>` : ''}</div>
+    <div class="tl-cd">${ev.desc}</div>
+    ${ev.outputs.length ? `<div class="tl-co">${ev.outputs.map(o => `<span class="ochip">${o}</span>`).join('')}</div>` : ''}`;
+    card.addEventListener('click', () => {
+      const was = card.classList.contains('tl-sel');
+      document.querySelectorAll('.tl-c').forEach(c => c.classList.remove('tl-sel'));
+      document.querySelectorAll('.tl-yb').forEach(b => b.classList.remove('tl-on'));
+      if (!was) { card.classList.add('tl-sel'); ynav.children[i].classList.add('tl-on'); }
+    });
+    cards.appendChild(card);
+  });
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, idx) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('tl-vis'), idx * 50); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.tl-c').forEach(c => obs.observe(c));
+}
+
+/* ══════════════════════════════════════
+   D3 GLOBE — orthographic, real TopoJSON
+══════════════════════════════════════ */
+function initPartnerships() {
+  const PARTNER_DATA = [
+    {
+      name: "Malala Fund",
+      country: "USA", kind: "International NGO", color: "#b85c2a",
+      works: 7,
+      desc: "The most sustained funder. Supported the four-year Bihar Mentorship Project end-to-end, then extended to a multi-country COVID-19 study coordinating field partners in Pakistan and Ethiopia.",
+      outputs: [
+        { year:"2018\u201322", kind:"report",  title:"Bihar Mentorship Project \u2014 action research, 10 schools, 755 children" },
+        { year:"2020",        kind:"report",  title:"Life in the Time of COVID-19 \u2014 5-state national report" },
+        { year:"2020",        kind:"brief",   title:"Gendered Impact of COVID-19 \u2014 national + Bihar, Assam, UP briefs" },
+        { year:"2020",        kind:"toolkit", title:"Building Resilient School Systems \u2014 emergency education toolkit" },
+        { year:"2021",        kind:"toolkit", title:"Postcards: Learning through Letters \u2014 teaching-learning materials" },
+        { year:"2022",        kind:"toolkit", title:"Review of COVID government circulars on school re-opening" },
+        { year:"2024",        kind:"article", title:"Beyond the Classroom \u2014 SAGE JDPP (evidence base from BMP)" },
+      ]
+    },
+    {
+      name: "UNICEF India",
+      country: "India", kind: "UN Agency", color: "#2d5a8a",
+      works: 3,
+      desc: "Two major commissioned studies: ECD investment shortfall across six Indian states (with Ministry of WCD) and an IEC budget analysis of five centrally-sponsored schemes.",
+      outputs: [
+        { year:"2022", kind:"report", title:"ECD during COVID-19 \u2014 Kerala, UP, Gujarat field study + 6-state landscape reports" },
+        { year:"2022", kind:"report", title:"IEC Budgets analysis \u2014 5 schemes across Assam, Maharashtra, Odisha, Rajasthan, Tamil Nadu" },
+        { year:"2023", kind:"report", title:"STARS decentralised educational planning (co-funded, World Bank lead)" },
+      ]
+    },
+    {
+      name: "Commonwealth of Learning",
+      country: "Canada", kind: "Intergovernmental", color: "#3a6b4f",
+      works: 4,
+      desc: "Funded the foundational ODL tracer study \u2014 a telephone survey of ~1000 NIOS graduates \u2014 that became both a peer-reviewed journal article and the research base for the 2022 Routledge book.",
+      outputs: [
+        { year:"2015", kind:"chapter", title:"Tracing Education & Employment of Open School Graduates \u2014 PCF8, Kuala Lumpur" },
+        { year:"2016", kind:"report",  title:"How Open is Open School in India? A Learners\u2019 Perspective \u2014 PCF8" },
+        { year:"2017", kind:"article", title:"ODL Graduate Profiles, Motivations & Status \u2014 Journal of Learning for Development" },
+        { year:"2022", kind:"book",    title:"Open & Distance Learning in Secondary Education in India \u2014 Routledge" },
+      ]
+    },
+    {
+      name: "Routledge / Taylor & Francis",
+      country: "UK", kind: "Academic Publisher", color: "#6b3a7a",
+      works: 2,
+      desc: "Published two books: the Mahila Samakhya evaluation and the ODL tracer study. Both are peer-reviewed monographs and the primary academic record of two major multi-year research programmes.",
+      outputs: [
+        { year:"2019", kind:"book", title:"Women\u2019s Education & Empowerment in Rural India \u2014 Mahila Samakhya, Bihar" },
+        { year:"2022", kind:"book", title:"Open & Distance Learning in Secondary School Education in India" },
+      ]
+    },
+    {
+      name: "CHRI London",
+      country: "UK", kind: "Human Rights NGO", color: "#c8880a",
+      works: 1,
+      desc: "Commissioned the Delhi Police budget micro-study \u2014 one of the earliest pieces in the portfolio, connecting public finance analysis directly to crimes against women.",
+      outputs: [
+        { year:"2014", kind:"report", title:"Delhi Police Budgets & Implications for Women Citizens \u2014 3-year component analysis" },
+      ]
+    },
+    {
+      name: "Global Campaign for Education",
+      country: "South Africa", kind: "Civil Society", color: "#8a5a3a",
+      works: 1,
+      desc: "Published the book chapter on mentoring approaches in their international anthology on transformative education \u2014 extending the Bihar Mentorship Project\u2019s reach into global policy discourse.",
+      outputs: [
+        { year:"2022", kind:"chapter", title:"Developing Mentoring Approaches for Transformative Education \u2014 GCE anthology, Johannesburg" },
+      ]
+    },
+    {
+      name: "Gates Foundation & Rohini Nilekani Philanthropies",
+      country: "USA / India", kind: "Philanthropic", color: "#c8880a",
+      works: 1,
+      desc: "Funded the early ECD costing study that established the methodological groundwork later used in the UNICEF-commissioned national ECD study.",
+      outputs: [
+        { year:"2017", kind:"report", title:"Costing Early Childhood Development for Quality Interventions in India" },
+      ]
+    },
+    {
+      name: "Aangan India",
+      country: "India", kind: "NGO", color: "#6b3a7a",
+      works: 1,
+      desc: "Active funder of the ongoing 2025 evaluation of the school and safety model in Jharkhand \u2014 tracking dropout trajectories and resilience factors for adolescent girls.",
+      outputs: [
+        { year:"2025", kind:"report", title:"Dropout Trajectories & Resilience Factors \u2014 Adolescent Girls, Jharkhand (ongoing)" },
+      ]
+    },
+    {
+      name: "World Bank (STARS)",
+      country: "USA", kind: "Multilateral", color: "#2d5a8a",
+      works: 1,
+      desc: "STARS programme support for decentralised educational planning across six Indian states \u2014 UDISE data tools and 400+ district planning officers trained.",
+      outputs: [
+        { year:"2023", kind:"report", title:"Strengthening Decentralised Educational Planning through STARS \u2014 6 states" },
+      ]
+    },
+    {
+      name: "SAGE Publications",
+      country: "UK", kind: "Academic Publisher", color: "#3a6b4f",
+      works: 1,
+      desc: "Published the peer-reviewed article in Journal of Development Policy and Practice \u2014 the first journal article to theorise the Bihar Mentorship Project within the framework of education as a public good.",
+      outputs: [
+        { year:"2024", kind:"article", title:"Beyond the Classroom: Education as Public Good, Social Justice & Critical Pedagogy \u2014 JDPP" },
+      ]
+    },
+    {
+      name: "CBPS (self-initiated)",
+      country: "India", kind: "Research Institution", color: "#7a7469",
+      works: 5,
+      desc: "A significant portion of the portfolio is self-initiated research \u2014 CBPS-funded studies that establish the intellectual agenda rather than responding to a commission.",
+      outputs: [
+        { year:"2017", kind:"report", title:"A Study on Community Engagement with Schools in Five States" },
+        { year:"2018", kind:"report", title:"Analysing Secondary Education Systems in India" },
+        { year:"2019", kind:"book",   title:"Women\u2019s Education & Empowerment in Rural India (co-published)" },
+        { year:"2020", kind:"book",   title:"Teachers and Teaching Profession in South Asia (COL)" },
+        { year:"2024", kind:"report", title:"Community Education on Gender & Diversity in Karnataka Public Libraries" },
+      ]
+    },
+  ];
+
+  const MAX_WORKS = 7;
+  const grid = document.getElementById('rp-grid');
+  if (!grid) return;
+
+  const scaleObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const bar = e.target.querySelector('.rp-scale-bar');
+      if (bar) setTimeout(() => { bar.style.width = bar.dataset.pct + '%'; }, 120);
+      scaleObs.unobserve(e.target);
+    });
+  }, { threshold: 0.2 });
+
+  PARTNER_DATA.forEach(partner => {
+    const pct = Math.round((partner.works / MAX_WORKS) * 100);
+    const card = document.createElement('div');
+    card.className = 'rp-card';
+    card.style.setProperty('--rp-color', partner.color);
+
+    const outputsHTML = partner.outputs.map(o =>
+      '<div class="rp-output">' +
+        '<span class="rp-out-year">' + o.year + '</span>' +
+        '<span class="rp-out-type ' + o.kind + '">' + o.kind + '</span>' +
+        '<span class="rp-out-title">' + o.title + '</span>' +
+      '</div>'
+    ).join('');
+
+    card.innerHTML =
+      '<div class="rp-card-head">' +
+        '<div class="rp-funder-name">' + partner.name + '</div>' +
+        '<div class="rp-funder-meta">' +
+          '<span class="rp-country">' + partner.country + '</span>' +
+          '<span class="rp-type-badge">' + partner.kind + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rp-scale">' +
+        '<span class="rp-scale-num">' + partner.works + '</span>' +
+        '<span class="rp-scale-label">output' + (partner.works !== 1 ? 's' : '') + '</span>' +
+        '<div class="rp-scale-bar-wrap">' +
+          '<div class="rp-scale-bar" data-pct="' + pct + '" style="width:0%"></div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="rp-desc">' + partner.desc + '</p>' +
+      '<div class="rp-outputs">' + outputsHTML + '</div>';
+
+    grid.appendChild(card);
+    scaleObs.observe(card);
+  });
+}
+
+
+
+/* ══════════════════════════════════════
+   FIELD PRESENCE CARDS
+══════════════════════════════════════ */
+function initIndiaMap() {
+  const grid = document.getElementById('fp-grid');
+  if (!grid) return;
+
+  const TYPE_META = {
+    br: { label:'Action Research', color:'#b85c2a' },
+    jh: { label:'Ongoing Evaluation', color:'#6b3a7a' },
+    ka: { label:'Institutional Base', color:'#3a6b4f' },
+    as: { label:'COVID Response', color:'#2d5a8a' },
+    up: { label:'COVID + ECD', color:'#c8880a' },
+    kl: { label:'ECD Research', color:'#3a6b4f' },
+    gj: { label:'ECD Research', color:'#3a6b4f' },
+    dl: { label:'Policy + Budget', color:'#b85c2a' },
+  };
+
+  // Order: most projects first
+  const ORDER = ['br','ka','up','dl','as','kl','gj','jh'];
+
+  ORDER.forEach(function(sid) {
+    const state = INDIA_STATES[sid];
+    const meta  = TYPE_META[sid];
+    if (!state || !meta) return;
+
+    const card = document.createElement('div');
+    card.className = 'fp-card';
+    card.style.setProperty('--fp-color', meta.color);
+
+    const worksHTML = state.works.map(function(w) {
+      return '<div class="fp-work" style="border-left-color:' + meta.color + '">' +
+        '<div class="fp-work-title">' + w.t + '</div>' +
+        '<div class="fp-work-meta">' +
+          (w.f ? '<span class="fp-work-funder">' + w.f + '</span>' : '') +
+          '<span class="fp-work-year">' + w.y + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    card.innerHTML =
+      '<div class="fp-card-head">' +
+        '<div class="fp-state">' + state.name + '</div>' +
+        '<span class="fp-badge" style="border-color:' + meta.color + ';color:' + meta.color + '">' + meta.label + '</span>' +
+      '</div>' +
+      '<div class="fp-count">' + state.works.length + ' project' + (state.works.length !== 1 ? 's' : '') + ' documented</div>' +
+      '<div class="fp-works">' + worksHTML + '</div>';
+
+    grid.appendChild(card);
+  });
+}
+
+/* ── Modals ── */
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+function closeBg(e) { if (e.target.classList.contains('mbg')) { e.target.classList.remove('open'); document.body.style.overflow = ''; } }
+</script>
+
+</body>
+</html>
