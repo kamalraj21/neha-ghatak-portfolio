@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -10,424 +9,353 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <style>
-:root {
-  --ink:#0e0e0d; --paper:#f5f2eb; --paper2:#ede9e0; --paper3:#e4dfd4;
-  --rule:#ccc7bc; --rule-l:#e0dbd2; --accent:#b85c2a; --sage:#3a6b4f;
-  --sky:#2d5a8a; --plum:#6b3a7a; --gold:#c8880a; --muted:#7a7469;
-  --hi:#f0e8d8;
+:root{
+  --ink:#0e0e0d;--paper:#f5f2eb;--paper2:#ede9e0;--paper3:#e4dfd4;
+  --rule:#d4cfc6;--rule-l:#e4dfd4;--accent:#b85c2a;--sage:#3a6b4f;
+  --sky:#2d5a8a;--plum:#6b3a7a;--gold:#c8880a;--muted:#7a7469;--hi:#f0e8d8;
   --fd:'Cormorant Garamond',Georgia,serif;
   --fb:'Instrument Sans',sans-serif;
   --fm:'IBM Plex Mono',monospace;
   --ease:cubic-bezier(.25,0,0,1);
-  --spring:cubic-bezier(.34,1.56,.64,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;scroll-behavior:smooth}
 body{font-family:var(--fb);background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--rule)}
 a{color:inherit;text-decoration:none}
-
-/* READING BAR */
-#rbar{position:fixed;top:0;left:0;height:2px;background:var(–accent);width:0%;z-index:999;transition:width .1s linear}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--rule)}
+#rbar{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0%;z-index:999;transition:width .1s}
 
 /* TOPBAR */
-.tb{position:fixed;top:2px;left:0;right:0;height:50px;background:var(–ink);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;z-index:200}
-.tb-name{font-family:var(–fd);font-size:17px;font-weight:400;color:var(–paper)}
+.tb{position:fixed;top:2px;left:0;right:0;height:52px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;z-index:200;gap:1rem}
+.tb-name{font-family:var(--fd);font-size:17px;font-weight:400;color:var(--paper);white-space:nowrap;flex-shrink:0}
 .tb-nav{display:flex;list-style:none}
-.tb-nav li a{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.4);padding:0 .9rem;height:50px;display:flex;align-items:center;transition:color .2s,background .2s}
-.tb-nav li a:hover,.tb-nav li a.on{color:var(–paper);background:rgba(255,255,255,.05)}
-.tb-r{font-family:var(–fm);font-size:10px;letter-spacing:.08em;color:rgba(245,242,235,.25);text-transform:uppercase}
-.tb-burger{display:none;flex-direction:column;justify-content:center;gap:4px;width:30px;height:30px;background:none;border:none;cursor:pointer;padding:0}
-.tb-burger span{display:block;width:22px;height:1.5px;background:rgba(245,242,235,.7);transition:transform .25s,opacity .2s}
-.tb-burger.open span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.tb-nav li a{font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.4);padding:0 .8rem;height:52px;display:flex;align-items:center;transition:color .2s,background .2s;white-space:nowrap}
+.tb-nav li a:hover,.tb-nav li a.on{color:var(--paper);background:rgba(255,255,255,.06)}
+.tb-r{font-family:var(--fm);font-size:9px;letter-spacing:.1em;color:rgba(245,242,235,.2);text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.tb-burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:32px;height:32px;background:none;border:none;cursor:pointer;padding:0;flex-shrink:0}
+.tb-burger span{display:block;width:20px;height:1.5px;background:rgba(245,242,235,.7);transition:transform .25s,opacity .2s}
+.tb-burger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
 .tb-burger.open span:nth-child(2){opacity:0}
-.tb-burger.open span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+.tb-burger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
 /* HERO */
-.hero{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 52px);border-bottom:1px solid var(–rule)}
-.hl{padding:5vw 4vw 5vw 5vw;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(–rule);position:relative;overflow:hidden}
-.hl-grain{position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=’.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’/%3E%3C/svg%3E”);background-size:200px}
-.eyebrow{font-family:var(–fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);display:flex;align-items:center;gap:12px}
-.eyebrow::before{content:’’;width:24px;height:1px;background:var(–accent);display:block}
-.hero-name{font-family:var(–fd);font-size:clamp(3.8rem,7.5vw,7rem);font-weight:300;line-height:.9;letter-spacing:-.015em;margin-top:1.5rem}
-.hero-name em{font-style:italic;color:var(–accent)}
-.hero-sub{font-size:15px;color:var(–muted);max-width:480px;line-height:1.7;margin-top:1.25rem}
-.htags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.5rem}
-.htag{font-family:var(–fm);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border:1px solid var(–rule);color:var(–muted);cursor:pointer;transition:all .2s;user-select:none}
-.htag:hover,.htag.on{border-color:var(–accent);color:var(–accent);background:rgba(184,92,42,.05)}
-.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(–rule);border:1px solid var(–rule);margin-top:2rem}
-.hst{background:var(–paper);padding:1rem 1.25rem}
-.hst-n{font-family:var(–fd);font-size:2.8rem;font-weight:300;line-height:1;color:var(–ink);display:block}
-.hst-l{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(–muted);margin-top:4px;display:block}
-.hr-panel{background:var(–ink);padding:5vw 4vw;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.hr-panel::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 80% 20%,rgba(184,92,42,.08) 0%,transparent 70%)}
-.stmt-lbl{font-family:var(–fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.25);position:relative;z-index:1}
-.stmt{font-family:var(–fd);font-size:clamp(1.15rem,2.1vw,1.7rem);font-weight:300;font-style:italic;color:rgba(245,242,235,.8);line-height:1.6;max-width:520px;position:relative;z-index:1}
-.stmt strong{font-style:normal;font-weight:500;color:var(–paper)}
-.stmt .hl2{border-bottom:1px solid rgba(184,92,42,.4);cursor:pointer;transition:border-color .2s,color .2s}
-.stmt .hl2:hover,.stmt .hl2.lit{border-color:var(–accent);color:var(–paper)}
-.qlinks{display:flex;flex-direction:column;gap:1px;position:relative;z-index:1}
-.qe{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
-.qe:hover{background:rgba(255,255,255,.07);border-color:rgba(184,92,42,.4);transform:translateX(3px)}
-.qe-t{font-family:var(–fd);font-size:15px;color:rgba(245,242,235,.85)}
-.qe-m{font-family:var(–fm);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-top:3px}
-.qe-a{font-size:14px;color:rgba(245,242,235,.2);transition:color .2s,transform .2s}
-.qe:hover .qe-a{color:var(–accent);transform:translateX(4px)}
+.hero{margin-top:52px;display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 52px);border-bottom:1px solid var(--rule)}
+.hl{padding:5vw 4vw 4vw 5vw;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--rule);position:relative;overflow:hidden;gap:2rem}
+.eyebrow{font-family:var(--fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:20px;height:1px;background:var(--accent);display:block}
+.hero-name{font-family:var(--fd);font-size:clamp(3.5rem,7vw,6.5rem);font-weight:300;line-height:.92;letter-spacing:-.01em;margin-top:1.25rem}
+.hero-name em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:15px;color:var(--muted);max-width:460px;line-height:1.75;margin-top:1rem}
+.htags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.25rem}
+.htag{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--rule);color:var(--muted);cursor:pointer;transition:all .2s;user-select:none}
+.htag:hover,.htag.on{border-color:var(--accent);color:var(--accent);background:rgba(184,92,42,.05)}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.hst{background:var(--paper);padding:1rem 1.25rem}
+.hst-n{font-family:var(--fd);font-size:2.6rem;font-weight:300;line-height:1;color:var(--ink);display:block}
+/* Hero stats explicitly override .ic-n (which is for dark impact band) */
+.hst .hst-n.ic-n{color:var(--ink)}
+.hst-l{font-family:var(--fm);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block}
+/* Hero right - dark panel */
+.hr-panel{background:var(--ink);padding:4vw;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;position:relative;overflow:hidden}
+.hr-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 80% 10%,rgba(184,92,42,.1) 0%,transparent 65%);pointer-events:none}
+.stmt-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.3);position:relative;z-index:1}
+.stmt{font-family:var(--fd);font-size:clamp(1rem,1.9vw,1.55rem);font-weight:300;font-style:italic;color:rgba(245,242,235,.8);line-height:1.65;max-width:500px;position:relative;z-index:1;margin-top:.6rem}
+.stmt strong{font-style:normal;font-weight:500;color:var(--paper)}
+.stmt .hl2{border-bottom:1px solid rgba(184,92,42,.35);cursor:pointer;transition:border-color .2s,color .2s}
+.stmt .hl2:hover,.stmt .hl2.lit{border-color:var(--accent);color:var(--paper)}
+.qlinks-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.25);margin-bottom:.6rem;position:relative;z-index:1}
+.qlinks{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.qe{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s,transform .2s;gap:.75rem}
+.qe:hover{background:rgba(255,255,255,.07);border-color:rgba(184,92,42,.4);transform:translateX(4px)}
+.qe-body{flex:1;min-width:0}
+.qe-t{font-family:var(--fd);font-size:15px;color:rgba(245,242,235,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qe-m{font-family:var(--fm);font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-top:3px}
+.qe-a{font-size:14px;color:rgba(245,242,235,.25);flex-shrink:0;transition:color .2s,transform .2s}
+.qe:hover .qe-a{color:var(--accent);transform:translateX(3px)}
 
 /* SECTIONS */
-section{border-bottom:1px solid var(–rule)}
-.si{max-width:1400px;margin:0 auto;padding:5rem 5vw}
+section{border-bottom:1px solid var(--rule)}
+.si{max-width:1380px;margin:0 auto;padding:5rem 5vw}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3rem;gap:2rem;flex-wrap:wrap}
-.slbl{font-family:var(–fm);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(–accent);display:flex;align-items:center;gap:10px}
-.slbl::before{content:’’;width:18px;height:1px;background:var(–accent);display:block}
-.stitle{font-family:var(–fd);font-size:clamp(2rem,3.5vw,3rem);font-weight:300;line-height:1.1;margin-top:.4rem}
-.smeta{font-family:var(–fm);font-size:10px;letter-spacing:.1em;color:var(–muted);text-transform:uppercase}
+.slbl{font-family:var(--fm);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px}
+.slbl::before{content:'';width:18px;height:1px;background:var(--accent);display:block}
+.stitle{font-family:var(--fd);font-size:clamp(1.8rem,3.2vw,2.8rem);font-weight:300;line-height:1.1;margin-top:.4rem;color:var(--ink)}
+.smeta{font-family:var(--fm);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 
 /* IMPACT BAND */
-.iband{background:var(–ink);display:grid;grid-template-columns:repeat(5,1fr)}
-.ic{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden;cursor:default}
+.iband{background:var(--ink);display:grid;grid-template-columns:repeat(5,1fr)}
+.ic{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden;cursor:default}
 .ic:last-child{border-right:none}
-.ic::before{content:’’;position:absolute;bottom:0;left:0;right:0;height:0;background:var(–accent);opacity:.15;transition:height .4s var(–ease)}
-.ic:hover::before{height:100%}
-.ic-n{font-family:var(–fd);font-size:3.5rem;font-weight:300;color:var(–paper);line-height:1;display:block;position:relative;z-index:1}
-.ic-u{font-family:var(–fm);font-size:12px;color:var(–accent);margin-left:3px}
-.ic-l{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,242,235,.35);margin-top:6px;display:block;position:relative;z-index:1}
-.ic-s{font-size:12px;color:rgba(245,242,235,.5);margin-top:6px;line-height:1.5;position:relative;z-index:1}
+.ic::after{content:'';position:absolute;bottom:0;left:0;right:0;height:0;background:var(--accent);opacity:.12;transition:height .4s}
+.ic:hover::after{height:100%}
+.ic-n{font-family:var(--fd);font-size:3.2rem;font-weight:300;color:var(--paper);line-height:1;display:block;position:relative;z-index:1}
+.ic-l{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,242,235,.4);margin-top:8px;display:block;position:relative;z-index:1}
+.ic-s{font-size:12px;color:rgba(245,242,235,.45);margin-top:6px;line-height:1.5;position:relative;z-index:1}
 
-/* RESEARCH PARTNERSHIPS */
-.rp-section{background:var(–ink)}
-.rp-section .stitle{color:var(–paper)}
-.rp-section .slbl{color:var(–accent)}
-.rp-section .slbl::before{background:var(–accent)}
-.rp-section .smeta{color:rgba(245,242,235,.3)}
-
-/* Funder grid */
-.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06)}
-.rp-card{background:#0d1a28;padding:2rem;cursor:default;transition:background .2s;position:relative;overflow:hidden}
-.rp-card::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:var(–rp-color,var(–accent));opacity:.7}
-.rp-card:hover{background:#111f30}
-
+/* RESEARCH PARTNERSHIPS — light background, dark text */
+.rp-section{background:#f8f5ef}
+.rp-section .stitle{color:var(--ink)}
+.rp-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:3rem}
+.rp-sum-cell{background:var(--paper);padding:1.5rem;text-align:center}
+.rp-sum-num{font-family:var(--fd);font-size:2.6rem;font-weight:300;color:var(--ink);display:block;line-height:1}
+.rp-sum-label{font-family:var(--fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px;display:block}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.rp-card{background:var(--paper);padding:2rem;position:relative;overflow:hidden;transition:background .15s}
+.rp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rp-color,var(--accent))}
+.rp-card:hover{background:var(--hi)}
 .rp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.rp-funder-name{font-family:var(–fd);font-size:1.15rem;font-weight:400;color:var(–paper);line-height:1.2}
+.rp-funder-name{font-family:var(--fd);font-size:1.15rem;font-weight:400;color:var(--ink);line-height:1.2}
 .rp-funder-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.rp-country{font-family:var(–fm);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,242,235,.25)}
-.rp-type-badge{font-family:var(–fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(255,255,255,.1);color:rgba(245,242,235,.4)}
-
-.rp-scale{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
-.rp-scale-bar-wrap{flex:1;height:3px;background:rgba(255,255,255,.08);position:relative}
-.rp-scale-bar{height:100%;background:var(–rp-color,var(–accent));opacity:.7;transition:width .6s ease}
-.rp-scale-num{font-family:var(–fd);font-size:1.5rem;font-weight:300;color:var(–paper);line-height:1;flex-shrink:0}
-.rp-scale-label{font-family:var(–fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.25);flex-shrink:0}
-
-.rp-desc{font-size:13px;color:rgba(245,242,235,.5);line-height:1.65;margin-bottom:1rem}
-
-.rp-outputs{display:flex;flex-direction:column;gap:4px}
-.rp-output{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.rp-country{font-family:var(--fm);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rp-type-badge{font-family:var(--fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--rule);color:var(--muted)}
+.rp-scale{display:flex;align-items:center;gap:.75rem;margin-bottom:.85rem}
+.rp-scale-bar-wrap{flex:1;height:2px;background:var(--rule);position:relative}
+.rp-scale-bar{height:100%;background:var(--rp-color,var(--accent));opacity:.8;transition:width .7s ease}
+.rp-scale-num{font-family:var(--fd);font-size:1.4rem;font-weight:300;color:var(--ink);line-height:1;flex-shrink:0}
+.rp-scale-label{font-family:var(--fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.rp-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:1rem}
+.rp-outputs{display:flex;flex-direction:column;gap:3px}
+.rp-output{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule-l)}
 .rp-output:last-child{border-bottom:none}
-.rp-out-year{font-family:var(–fm);font-size:9px;color:rgba(245,242,235,.2);flex-shrink:0;width:36px}
-.rp-out-type{font-family:var(–fm);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid;flex-shrink:0}
-.rp-out-title{font-size:12px;color:rgba(245,242,235,.6);line-height:1.4;flex:1}
-
-/* Type colours */
-.rp-out-type.book{border-color:rgba(184,92,42,.5);color:#b85c2a}
-.rp-out-type.article{border-color:rgba(58,107,79,.5);color:#3a6b4f}
-.rp-out-type.report{border-color:rgba(107,90,58,.5);color:#8a7248}
-.rp-out-type.brief{border-color:rgba(45,90,138,.5);color:#2d5a8a}
-.rp-out-type.chapter{border-color:rgba(107,58,122,.5);color:#6b3a7a}
-.rp-out-type.toolkit{border-color:rgba(74,107,58,.5);color:#4a6b3a}
-.rp-out-type.media{border-color:rgba(122,116,105,.5);color:#7a7469}
-
-/* Summary bar */
-.rp-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);margin-bottom:3rem}
-.rp-sum-cell{background:#0d1a28;padding:1.25rem 1.5rem;text-align:center}
-.rp-sum-num{font-family:var(–fd);font-size:2.4rem;font-weight:300;color:var(–paper);display:block;line-height:1}
-.rp-sum-label{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-top:5px;display:block}
+.rp-out-year{font-family:var(--fm);font-size:9px;color:var(--muted);flex-shrink:0;width:36px}
+.rp-out-type{font-family:var(--fm);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border:1px solid;flex-shrink:0}
+.rp-out-title{font-size:12px;color:var(--ink);line-height:1.4;flex:1;min-width:0;overflow-wrap:break-word}
+.rp-out-type.book{border-color:rgba(184,92,42,.4);color:var(--accent)}
+.rp-out-type.article{border-color:rgba(58,107,79,.4);color:var(--sage)}
+.rp-out-type.report{border-color:rgba(122,116,105,.4);color:var(--muted)}
+.rp-out-type.brief{border-color:rgba(45,90,138,.4);color:var(--sky)}
+.rp-out-type.chapter{border-color:rgba(107,58,122,.4);color:var(--plum)}
+.rp-out-type.toolkit{border-color:rgba(74,107,58,.4);color:#4a6b3a}
+.rp-out-type.media{border-color:rgba(122,116,105,.3);color:var(--muted)}
 
 /* FIELD PRESENCE */
-.fp-section{background:var(–paper2)}
-.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(–rule);border:1px solid var(–rule)}
-.fp-card{background:var(–paper);padding:1.75rem;position:relative;overflow:hidden;transition:background .15s}
-.fp-card::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:var(–fp-color,var(–accent))}
-.fp-card:hover{background:var(–hi)}
-.fp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.fp-state{font-family:var(–fd);font-size:1.2rem;font-weight:400;color:var(–ink);line-height:1.2}
-.fp-badge{font-family:var(–fm);font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border:1px solid;white-space:nowrap;flex-shrink:0;margin-top:3px}
-.fp-count{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted);margin-bottom:1rem}
-.fp-works{display:flex;flex-direction:column;gap:6px}
-.fp-work{padding:.6rem .75rem;background:var(–paper2);border-left:2px solid;display:flex;flex-direction:column;gap:3px;transition:background .12s}
-.fp-work:hover{background:var(–paper3)}
-.fp-work-title{font-size:13px;color:var(–ink);line-height:1.45;overflow-wrap:break-word}
-.fp-work-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.fp-work-funder{font-family:var(–fm);font-size:9px;color:var(–accent);letter-spacing:.04em}
-.fp-work-year{font-family:var(–fm);font-size:9px;color:var(–muted);flex-shrink:0}
+.fp-section{background:var(--paper2)}
+.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.fp-card{background:var(--paper);padding:1.75rem;position:relative;overflow:hidden;transition:background .15s}
+.fp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--fp-color,var(--accent))}
+.fp-card:hover{background:var(--hi)}
+.fp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+.fp-state{font-family:var(--fd);font-size:1.15rem;font-weight:400;color:var(--ink)}
+.fp-badge{font-family:var(--fm);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.fp-count{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.85rem}
+.fp-works{display:flex;flex-direction:column;gap:5px}
+.fp-work{padding:.6rem .75rem;background:var(--paper2);border-left:2px solid;transition:background .12s}
+.fp-work:hover{background:var(--paper3)}
+.fp-work-title{font-size:13px;color:var(--ink);line-height:1.45;overflow-wrap:break-word}
+.fp-work-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:3px}
+.fp-work-funder{font-family:var(--fm);font-size:9px;color:var(--accent)}
+.fp-work-year{font-family:var(--fm);font-size:9px;color:var(--muted)}
 
 /* FUNDERS */
-.funders-section{}
-.funder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(–rule);border:1px solid var(–rule)}
-.fc{background:var(–paper);padding:1.5rem;transition:background .2s;cursor:pointer}
-.fc:hover{background:var(–hi)}
-.fc-flag{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
-.fc-name{font-family:var(–fd);font-size:1.05rem;font-weight:400;margin-bottom:.3rem}
-.fc-country{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted)}
-.fc-works{font-family:var(–fm);font-size:9px;color:var(–accent);margin-top:.4rem}
-.fc-type{font-size:12px;color:var(–muted);margin-top:.3rem}
+.funder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.fc{background:var(--paper);padding:1.5rem;transition:background .15s}
+.fc:hover{background:var(--hi)}
+.fc-name{font-family:var(--fd);font-size:1.1rem;color:var(--ink);display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.fc-flag{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fc-country{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.fc-works{font-family:var(--fd);font-size:1.5rem;font-weight:300;color:var(--accent);margin-bottom:.25rem}
+.fc-type{font-size:12px;color:var(--muted);line-height:1.5}
 
 /* WORKS TABLE */
-.filter-strip{display:flex;overflow-x:auto;border:1px solid var(–rule);margin-bottom:2rem;scrollbar-width:none}
+.filter-strip{display:flex;overflow-x:auto;border:1px solid var(--rule);margin-bottom:2rem;scrollbar-width:none}
 .filter-strip::-webkit-scrollbar{display:none}
-.filt{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:.65rem 1.25rem;border:none;border-right:1px solid var(–rule);background:transparent;color:var(–muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
-.filt:last-child{border-right:none}
-.filt:hover{background:var(–paper2);color:var(–ink)}
-.filt.on{background:var(–ink);color:var(–paper)}
-.swrap{display:flex;border:1px solid var(–rule);margin-bottom:1.5rem;max-width:580px}
-.sinput{flex:1;border:none;background:transparent;padding:.75rem 1.2rem;font-family:var(–fm);font-size:12px;color:var(–ink);outline:none}
-.sinput::placeholder{color:var(–muted)}
-.slbl2{font-family:var(–fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(–muted);padding:0 1rem;display:flex;align-items:center;border-left:1px solid var(–rule);background:var(–paper2)}
-.wtable{width:100%;border-collapse:collapse}
-.wtable thead tr{border-bottom:2px solid var(–ink)}
-.wtable thead th{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);padding:0 1rem .75rem 0;text-align:left;font-weight:500}
-.wtable tbody tr{border-bottom:1px solid var(–rule-l);transition:background .15s;cursor:pointer}
-.wtable tbody tr:hover{background:var(–hi)}
-.wtable td{padding:1rem 1rem 1rem 0;vertical-align:top}
-.td-yr{font-family:var(–fm);font-size:12px;color:var(–muted);width:60px;white-space:nowrap}
-.td-ty{width:90px}
-.pill{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border:1px solid var(–rule);color:var(–muted);display:inline-block}
-.pill.book{border-color:var(–accent);color:var(–accent)}
-.pill.article{border-color:var(–sage);color:var(–sage)}
-.pill.report{border-color:#6b5a3a;color:#6b5a3a}
-.pill.brief{border-color:var(–sky);color:var(–sky)}
-.pill.chapter{border-color:var(–plum);color:var(–plum)}
-.pill.toolkit{border-color:#4a6b3a;color:#4a6b3a}
-.pill.media{border-color:var(–muted);color:var(–muted)}
-.td-ti{font-family:var(–fd);font-size:17px;font-weight:400;line-height:1.35}
-.td-co{font-family:var(–fm);font-size:10px;color:var(–muted);margin-top:4px}
-.td-ve{font-size:12px;color:var(–muted);font-style:italic;width:180px}
-.td-fu{font-family:var(–fm);font-size:9px;color:rgba(184,92,42,.7);margin-top:4px}
-.row-exp{overflow:hidden;max-height:0;transition:max-height .4s var(–ease);border-bottom:none!important}
-.row-exp.open{max-height:260px}
-.row-exp td{padding-top:0}
-.exp-inner{background:var(–hi);padding:1rem 1.5rem;border-left:3px solid var(–accent);display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1rem}
-.exp-lbl{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin-bottom:.4rem}
-.exp-txt{font-size:13px;color:var(–ink);line-height:1.65}
-.exp-link{font-family:var(–fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(–accent);margin-top:.5rem;display:inline-flex;align-items:center;gap:6px}
-
-/* TIMELINE */
-.tl-section{background:var(–paper2)}
-.tl-outer{display:grid;grid-template-columns:180px 1fr;gap:0}
-.tl-ynav{border-right:2px solid var(–rule);padding-right:2rem;display:flex;flex-direction:column;gap:0;position:sticky;top:60px;align-self:start}
-.tl-yb{font-family:var(–fm);font-size:11px;letter-spacing:.08em;color:var(–muted);padding:.6rem 1rem .6rem 0;text-align:right;cursor:pointer;border:none;background:none;transition:color .2s;border-right:2px solid transparent;margin-right:-2px;white-space:nowrap}
-.tl-yb:hover{color:var(–ink)}
-.tl-yb.tl-on{color:var(–accent);border-right-color:var(–accent);font-weight:500}
-.tl-cards{padding-left:3rem;display:flex;flex-direction:column;gap:2rem}
-.tl-c{opacity:0;transform:translateX(-12px);transition:opacity .4s var(–ease),transform .4s var(–ease);background:var(–paper);border:1px solid var(–rule);padding:2rem 1.75rem;cursor:pointer}
-.tl-c.tl-vis{opacity:1;transform:translateX(0)}
-.tl-c.tl-sel{border-color:var(–accent);background:var(–hi)}
-.tl-cy{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–accent);margin-bottom:.5rem}
-.tl-ct{font-family:var(–fd);font-size:1.2rem;font-weight:400;line-height:1.35;margin-bottom:.5rem}
-.tl-cm{font-family:var(–fm);font-size:10px;color:var(–muted);display:flex;gap:1rem;flex-wrap:wrap}
-.tl-cd{font-size:13px;color:var(–muted);line-height:1.7;margin-top:.75rem;display:none}
-.tl-c.tl-sel .tl-cd{display:block}
-.tl-co{display:flex;flex-wrap:wrap;gap:6px;margin-top:.75rem;display:none}
-.tl-c.tl-sel .tl-co{display:flex}
-.ochip{font-family:var(–fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;background:var(–ink);color:var(–paper)}
+.fs-btn{font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:.7rem 1.25rem;border:none;border-right:1px solid var(--rule);background:transparent;cursor:pointer;white-space:nowrap;color:var(--muted);transition:background .15s,color .15s}
+.fs-btn:last-child{border-right:none}
+.fs-btn:hover{background:var(--paper2)}
+.fs-btn.active{background:var(--ink);color:var(--paper)}
+.swrap{display:flex;border:1px solid var(--rule);margin-bottom:1.5rem;max-width:560px}
+.sinput{flex:1;border:none;background:transparent;font-family:var(--fb);font-size:14px;padding:.75rem 1rem;color:var(--ink);outline:none}
+.sinput::placeholder{color:var(--muted)}
+.slbl2{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 1rem;display:flex;align-items:center;border-left:1px solid var(--rule);background:var(--paper2)}
+.wtable{width:100%;border-collapse:collapse;border:1px solid var(--rule)}
+.wtable th{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:.75rem 1.25rem;border-bottom:1px solid var(--rule);text-align:left;background:var(--paper2);white-space:nowrap}
+.wtable td{padding:.9rem 1.25rem;border-bottom:1px solid var(--rule-l);vertical-align:top;font-size:14px}
+.wtable tr:last-child td{border-bottom:none}
+.wtable tr:hover td{background:var(--hi)}
+.td-yr{font-family:var(--fm);font-size:11px;color:var(--muted);white-space:nowrap}
+.td-ti{font-family:var(--fd);font-size:15px;color:var(--ink);line-height:1.3;min-width:0;overflow-wrap:break-word}
+.td-co{font-size:11px;color:var(--muted);margin-top:3px}
+.td-fn{font-family:var(--fm);font-size:10px;color:var(--accent)}
+.td-ve{font-size:12px;color:var(--muted)}
+.pill{font-family:var(--fm);font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.pill.book{border-color:rgba(184,92,42,.4);color:var(--accent)}
+.pill.article{border-color:rgba(58,107,79,.4);color:var(--sage)}
+.pill.report{border-color:rgba(122,116,105,.3);color:var(--muted)}
+.pill.brief{border-color:rgba(45,90,138,.4);color:var(--sky)}
+.pill.chapter{border-color:rgba(107,58,122,.4);color:var(--plum)}
+.pill.toolkit{border-color:rgba(74,107,58,.4);color:#4a6b3a}
+.pill.media{border-color:rgba(122,116,105,.3);color:var(--muted)}
+.td-exp{padding:0 1.25rem;background:var(--paper2);display:none}
+.td-exp.open{display:table-cell}
+.exp-inner{padding:1rem 0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.exp-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.exp-val{font-size:13px;color:var(--ink);line-height:1.6}
+.exp-link{font-family:var(--fm);font-size:9px;letter-spacing:.08em;color:var(--accent);display:inline-flex;align-items:center;gap:4px;margin-top:.5rem;border-bottom:1px solid transparent;transition:border-color .2s}
+.exp-link:hover{border-color:var(--accent)}
 
 /* THEMES */
-.themes-layout{display:grid;grid-template-columns:240px 1fr;gap:0;border:1px solid var(–rule);min-height:500px}
-.ts-sidebar{border-right:1px solid var(–rule)}
-.theme-btn{display:flex;align-items:flex-start;gap:1rem;padding:1.25rem 1.5rem;border:none;background:transparent;border-bottom:1px solid var(–rule);cursor:pointer;width:100%;text-align:left;transition:background .15s;position:relative}
-.theme-btn::before{content:’’;position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s}
-.theme-btn:hover{background:var(–paper2)}
-.theme-btn.ta{background:var(–hi)}
-.theme-btn.ta::before{background:var(–accent)}
+.themes-layout{display:grid;grid-template-columns:260px 1fr;gap:0;border:1px solid var(--rule);min-height:480px}
+.ts-sidebar{border-right:1px solid var(--rule)}
+.theme-btn{display:flex;align-items:flex-start;gap:1rem;padding:1.1rem 1.25rem;border:none;background:transparent;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:left;transition:background .15s;position:relative}
+.theme-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s}
+.theme-btn:hover{background:var(--paper2)}
+.theme-btn.ta{background:var(--hi)}
+.theme-btn.ta::before{background:var(--accent)}
 .theme-btn:last-child{border-bottom:none}
-.tb-icon{width:28px;height:28px;flex-shrink:0;margin-top:2px}
-.tb-nm{font-family:var(–fd);font-size:1rem;font-weight:400;line-height:1.2;color:var(–ink)}
-.tb-ct{font-family:var(–fm);font-size:9px;letter-spacing:.08em;color:var(–muted);margin-top:2px}
-.ts-panel{padding:2.5rem;display:none}
+.theme-btn .tb-nm{font-family:var(--fm);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);line-height:1.4}
+.theme-btn .tb-ct{font-family:var(--fm);font-size:9px;color:var(--muted);margin-top:3px}
+.tb-icon{flex-shrink:0;width:22px;height:22px;margin-top:2px;display:block}
+.ts-panel{padding:2rem;display:none}
 .ts-panel.tpa{display:block}
-.tp-title{font-family:var(–fd);font-size:1.8rem;font-weight:300;margin-bottom:.5rem}
-.tp-desc{font-size:14px;color:var(–muted);line-height:1.7;max-width:580px;margin-bottom:2rem}
-.tw-list{display:flex;flex-direction:column;gap:1px;background:var(–rule);border:1px solid var(–rule)}
-.tw-row{background:var(–paper);padding:.9rem 1.25rem;display:flex;align-items:baseline;gap:1.5rem;cursor:pointer;transition:background .15s;min-width:0}
-.tw-row:hover{background:var(–hi)}
-.twr-y{font-family:var(–fm);font-size:11px;color:var(–muted);flex-shrink:0;width:38px}
-.twr-t{font-family:var(–fd);font-size:16px;font-weight:400;line-height:1.3;flex:1;min-width:0;overflow-wrap:break-word;word-break:break-word}
-.twr-f{font-family:var(–fm);font-size:9px;color:rgba(184,92,42,.8);flex-shrink:0;max-width:200px;text-align:right;line-height:1.4}
+.tp-title{font-family:var(--fd);font-size:1.6rem;font-weight:300;margin-bottom:.4rem;color:var(--ink)}
+.tp-desc{font-size:13px;color:var(--muted);line-height:1.7;max-width:560px;margin-bottom:1.5rem}
+.tw-list{display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.tw-row{background:var(--paper);padding:.85rem 1.25rem;display:flex;align-items:baseline;gap:1rem;cursor:pointer;transition:background .15s;min-width:0}
+.tw-row:hover{background:var(--hi)}
+.twr-y{font-family:var(--fm);font-size:10px;color:var(--muted);flex-shrink:0;width:36px}
+.twr-t{font-family:var(--fd);font-size:15px;line-height:1.3;flex:1;min-width:0;overflow-wrap:break-word;word-break:break-word;color:var(--ink)}
+.twr-f{font-family:var(--fm);font-size:9px;color:var(--accent);flex-shrink:0;max-width:180px;text-align:right;line-height:1.4}
 
-/* METHODS */
-.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(–rule);border:1px solid var(–rule)}
-.mc{background:var(–paper);padding:2rem 1.5rem;cursor:pointer;transition:background .2s}
-.mc:hover{background:var(–paper2)}
-.mc-n{font-family:var(–fd);font-size:3rem;font-weight:300;color:var(–rule);line-height:1;margin-bottom:1rem}
-.mc-nm{font-family:var(–fd);font-size:1.2rem;font-weight:400;margin-bottom:.5rem}
-.mc-d{font-size:13px;color:var(–muted);line-height:1.65}
-.mc-ex{font-family:var(–fm);font-size:10px;letter-spacing:.06em;color:var(–accent);margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(–rule-l)}
+/* TIMELINE */
+.timeline-section{background:var(--paper2)}
+.tl-outer{display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--rule)}
+.tl-ynav{border-right:1px solid var(--rule);position:sticky;top:52px;align-self:start;padding:1rem 0}
+.tl-yn{font-family:var(--fm);font-size:10px;letter-spacing:.08em;padding:.5rem 1rem;cursor:pointer;color:var(--muted);transition:color .15s,background .15s;display:block;border-bottom:1px solid var(--rule-l)}
+.tl-yn:last-child{border-bottom:none}
+.tl-yn:hover,.tl-yn.tl-on{color:var(--ink);background:var(--hi)}
+.tl-items{padding:0}
+.tl-item{padding:2rem;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:90px 1fr;gap:2rem;transition:background .15s}
+.tl-item:last-child{border-bottom:none}
+.tl-item.tl-vis{background:var(--hi)}
+.tl-year{font-family:var(--fd);font-size:1.8rem;font-weight:300;color:var(--rule);line-height:1;padding-top:.3rem}
+.tl-year.tl-sel{color:var(--accent)}
+.tl-title{font-family:var(--fd);font-size:1.1rem;font-weight:400;color:var(--ink);margin-bottom:.4rem}
+.tl-funder{font-family:var(--fm);font-size:9px;color:var(--accent);letter-spacing:.06em;margin-bottom:.4rem}
+.tl-geo{font-family:var(--fm);font-size:9px;color:var(--muted);letter-spacing:.06em}
+.tl-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-top:.6rem;max-width:600px}
+.tl-outs{display:flex;flex-wrap:wrap;gap:5px;margin-top:.75rem}
+.tl-out{font-family:var(--fm);font-size:8px;letter-spacing:.07em;padding:3px 8px;border:1px solid var(--rule);color:var(--muted);background:var(--paper)}
 
-/* ABOUT */
-.about-layout{display:grid;grid-template-columns:280px 1fr;gap:6rem;align-items:start}
-.acard{border:1px solid var(–rule);overflow:hidden}
-.acard-top{background:var(–ink);padding:2rem}
-.aini{font-family:var(–fd);font-size:4rem;font-weight:300;color:rgba(245,242,235,.1);line-height:1}
-.aname{font-family:var(–fd);font-size:1.2rem;font-weight:400;color:var(–paper);margin-top:.5rem}
-.arole{font-family:var(–fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(–accent);margin-top:4px}
-.acard-body{padding:1.5rem;display:flex;flex-direction:column;gap:10px}
-.acr{display:flex;align-items:flex-start;gap:10px}
-.acl{font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(–muted);min-width:62px;margin-top:2px}
-.acv{font-size:12px;color:var(–ink);line-height:1.4}
-.acv a{color:var(–accent)}
-.abio{font-family:var(–fd);font-size:1.2rem;font-weight:300;line-height:1.7;margin-bottom:2rem}
-.adet{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(–rule);border:1px solid var(–rule)}
-.adc{background:var(–paper);padding:1.1rem 1.4rem}
-.adl{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin-bottom:4px}
-.adv{font-family:var(–fd);font-size:15px;font-weight:400;color:var(–ink);line-height:1.4}
+/* METHODS + ABOUT */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.mc{background:var(--paper);padding:2rem 1.5rem;transition:background .2s}
+.mc:hover{background:var(--hi)}
+.mc-n{font-family:var(--fd);font-size:2.8rem;font-weight:300;color:var(--rule);line-height:1;margin-bottom:1rem}
+.mc-t{font-family:var(--fd);font-size:1.05rem;color:var(--ink);margin-bottom:.5rem}
+.mc-d{font-size:13px;color:var(--muted);line-height:1.6}
+.about-layout{display:grid;grid-template-columns:1fr 1.6fr;gap:5rem;align-items:start}
+.a-label{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem}
+.acr{display:flex;align-items:baseline;gap:1.5rem;padding:.6rem 0;border-bottom:1px solid var(--rule-l)}
+.acr:last-child{border-bottom:none}
+.acl{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:110px;flex-shrink:0}
+.acv{font-size:14px;color:var(--ink)}
+.abio{font-size:14px;color:var(--muted);line-height:1.8;max-width:620px}
+.adet{display:flex;flex-direction:column;gap:0;margin-top:1.75rem;border:1px solid var(--rule)}
+.adc{display:flex;align-items:baseline;gap:1.5rem;padding:.75rem 1rem;border-bottom:1px solid var(--rule-l)}
+.adc:last-child{border-bottom:none}
+.adl{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:120px;flex-shrink:0}
+.adv{font-size:13px;color:var(--ink);line-height:1.5;flex:1}
 
-/* MODAL */
-.mbg{position:fixed;inset:0;background:rgba(14,14,13,.9);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:72px 1.5rem 2rem;overflow-y:auto}
+/* MODALS */
+.mbg{position:fixed;inset:0;background:rgba(14,14,13,.85);z-index:500;display:none;align-items:center;justify-content:center;padding:4rem 1.5rem 2rem;overflow-y:auto}
 .mbg.open{display:flex}
-.mbox{background:var(–paper);max-width:680px;width:100%;border:1px solid var(–rule);position:relative;flex-shrink:0;margin:auto}
-.mtop{background:var(–ink);padding:2rem;position:relative}
-.mcls{position:absolute;top:1rem;right:1rem;background:none;border:none;color:rgba(245,242,235,.4);font-size:22px;cursor:pointer;padding:4px 8px;transition:color .2s;line-height:1}
-.mcls:hover{color:var(–paper)}
-.mbadge{font-family:var(–fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(–accent);margin-bottom:.75rem;display:block}
-.mtitle{font-family:var(–fd);font-size:1.5rem;font-weight:400;color:var(–paper);line-height:1.3;padding-right:2.5rem}
-.mbody{padding:2rem}
-.msh{font-family:var(–fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(–muted);margin:1.5rem 0 .5rem;padding-bottom:.4rem;border-bottom:1px solid var(–rule-l)}
+.mbox{background:var(--paper);max-width:680px;width:100%;border:1px solid var(--rule);position:relative;flex-shrink:0;margin:auto;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.mtop{padding:1.5rem 2rem 1rem;border-bottom:1px solid var(--rule)}
+.mcls{position:absolute;top:1rem;right:1rem;background:none;border:1px solid var(--rule);width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mcls:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mbadge{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.5rem}
+.mtitle{font-family:var(--fd);font-size:1.4rem;font-weight:400;line-height:1.25;color:var(--ink);padding-right:2.5rem}
+.mbody{padding:1.5rem 2rem;max-height:60vh;overflow-y:auto}
+.msh{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.25rem 0 .5rem}
 .msh:first-child{margin-top:0}
-.mp{font-size:14px;color:var(–muted);line-height:1.75}
+.mp{font-size:14px;color:var(--ink);line-height:1.7}
 .mul{list-style:none;margin-top:.4rem}
-.mul li{font-size:14px;color:var(–muted);padding:.35rem 0;border-bottom:1px solid var(–rule-l);display:flex;gap:.75rem}
-.mul li::before{content:’—’;color:var(–rule);flex-shrink:0}
-.mft{padding:1rem 2rem;border-top:1px solid var(–rule);display:flex;gap:.75rem}
-.mbtn{font-family:var(–fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:.6rem 1.25rem;border:1px solid var(–ink);background:var(–ink);color:var(–paper);cursor:pointer;transition:background .2s,border-color .2s;text-decoration:none;display:inline-block}
-.mbtn:hover{background:var(–accent);border-color:var(–accent)}
-.mbtn.out{background:transparent;color:var(–muted);border-color:var(–rule)}
-.mbtn.out:hover{border-color:var(–ink);color:var(–ink);background:transparent}
+.mul li{font-size:14px;color:var(--muted);padding:.35rem 0;border-bottom:1px solid var(--rule-l);display:flex;gap:.75rem}
+.mul li::before{content:"\2014";color:var(--rule);flex-shrink:0}
+.mft{padding:1rem 2rem;border-top:1px solid var(--rule);display:flex;gap:.75rem}
+.mbtn{font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:.6rem 1.25rem;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.mbtn:hover{background:var(--accent);border-color:var(--accent)}
+.mbtn.out{background:transparent;color:var(--muted);border-color:var(--rule)}
+.mbtn.out:hover{border-color:var(--ink);color:var(--ink);background:transparent}
 
 /* FOOTER */
-footer{background:var(–ink);padding:4rem 5vw;display:grid;grid-template-columns:2fr 1fr 1fr;gap:4rem}
-.fn{font-family:var(–fd);font-size:1.4rem;color:var(–paper);font-weight:300}
-.fb2{font-family:var(–fd);font-size:1rem;font-weight:300;color:rgba(245,242,235,.45);line-height:1.7;margin-top:.75rem;max-width:360px}
-.fc2 h4{font-family:var(–fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-bottom:1rem}
+footer{background:var(--ink);padding:4rem 5vw;display:grid;grid-template-columns:2fr 1fr 1fr;gap:4rem}
+.fn{font-family:var(--fd);font-size:1.4rem;color:var(--paper);font-weight:300}
+.fb2{font-family:var(--fd);font-size:.95rem;font-weight:300;color:rgba(245,242,235,.4);line-height:1.7;margin-top:.75rem;max-width:340px}
+.fc2 h4{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,242,235,.3);margin-bottom:1rem}
 .fc2 ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
-.fc2 ul li a{font-family:var(–fd);font-size:15px;color:rgba(245,242,235,.5);transition:color .2s}
-.fc2 ul li a:hover{color:var(–paper)}
-.fbot{background:rgba(0,0,0,.25);padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center;font-family:var(–fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.2)}
+.fc2 ul li a{font-family:var(--fd);font-size:14px;color:rgba(245,242,235,.45);transition:color .2s}
+.fc2 ul li a:hover{color:var(--paper)}
+.fbot{background:rgba(0,0,0,.2);padding:1rem 5vw;display:flex;justify-content:space-between;font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,242,235,.2)}
 
 /* ANIMATIONS */
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.hl>*{animation:fadeUp .55s var(–ease) both}
-.hl>*:nth-child(1){animation-delay:.04s}.hl>*:nth-child(2){animation-delay:.1s}
-.hl>*:nth-child(3){animation-delay:.18s}.hl>*:nth-child(4){animation-delay:.26s}
-.hl>*:nth-child(5){animation-delay:.34s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hl>*{animation:fadeUp .5s var(--ease) both}
+.hl>*:nth-child(1){animation-delay:.05s}
+.hl>*:nth-child(2){animation-delay:.12s}
+.hl>*:nth-child(3){animation-delay:.2s}
+.hl>*:nth-child(4){animation-delay:.28s}
+.hl>*:nth-child(5){animation-delay:.36s}
 
-/* ═══════════════════════════════════════════
-RESPONSIVE — three breakpoints
-═══════════════════════════════════════════ */
-
-/* Tablet (1100px) */
+/* RESPONSIVE */
 @media(max-width:1100px){
-.tb{padding:0 1.5rem}
-.tb-r{display:none}
-.hero{grid-template-columns:1fr;min-height:auto}
-.hl{border-right:none;border-bottom:1px solid var(–rule);padding:3rem 1.5rem}
-.hr-panel{min-height:50vh;padding:3rem 1.5rem}
-.iband{grid-template-columns:repeat(3,1fr)}
-.rp-summary{grid-template-columns:repeat(2,1fr)}
-.rp-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.india-wrap{grid-template-columns:1fr}
-.india-sidebar{max-width:none}
-.themes-layout{grid-template-columns:1fr}
-.ts-sidebar{border-right:none;border-bottom:1px solid var(–rule)}
-.about-layout{grid-template-columns:1fr}
-.mg{grid-template-columns:1fr 1fr}
-.tl-outer{grid-template-columns:1fr}
-.tl-ynav{display:none}
-footer{grid-template-columns:1fr;gap:2rem}
-.wtable .td-ve{display:none}
-.si{padding:4rem 1.5rem}
-.sh{margin-bottom:2rem}
-.mbox{max-width:90vw}
-
-/* Mobile nav */
-.tb-burger{display:flex}
-.tb-nav{position:fixed;top:52px;left:0;right:0;background:var(–ink);flex-direction:column;
-padding:.5rem 0;border-top:1px solid rgba(255,255,255,.08);display:none;z-index:199;
-max-height:calc(100vh - 52px);overflow-y:auto}
-.tb-nav.open{display:flex}
-.tb-nav li{width:100%}
-.tb-nav li a{height:44px;padding:0 1.5rem;border-bottom:1px solid rgba(255,255,255,.05)}
-
-/* Inclusion in Education — stack row on tablet */
-.tw-row{flex-wrap:wrap;gap:.75rem 1rem}
-.twr-f{width:100%;max-width:none;text-align:left;padding-top:.25rem}
+  .tb{padding:0 1.25rem}
+  .tb-r{display:none}
+  .tb-burger{display:flex;margin-left:auto}
+  .tb-nav{position:fixed;top:54px;left:0;right:0;background:var(--ink);flex-direction:column;display:none;z-index:199;border-top:1px solid rgba(255,255,255,.08);max-height:calc(100vh - 54px);overflow-y:auto}
+  .tb-nav.open{display:flex}
+  .tb-nav li{width:100%}
+  .tb-nav li a{height:46px;padding:0 1.5rem;border-bottom:1px solid rgba(255,255,255,.06)}
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hl{border-right:none;border-bottom:1px solid var(--rule);padding:3rem 1.5rem}
+  .hr-panel{min-height:auto;padding:3rem 1.5rem}
+  .iband{grid-template-columns:repeat(3,1fr)}
+  .rp-summary{grid-template-columns:repeat(2,1fr)}
+  .themes-layout{grid-template-columns:1fr}
+  .ts-sidebar{border-right:none;border-bottom:1px solid var(--rule)}
+  .about-layout{grid-template-columns:1fr}
+  .mg{grid-template-columns:1fr 1fr}
+  .tl-outer{grid-template-columns:1fr}
+  .tl-ynav{display:none}
+  footer{grid-template-columns:1fr;gap:2rem}
+  .wtable .td-ve{display:none}
+  .si{padding:4rem 1.5rem}
+  .tw-row{flex-wrap:wrap}
+  .twr-f{max-width:none;text-align:left}
 }
-
-/* Small tablet (768px) */
 @media(max-width:768px){
-.hstats{grid-template-columns:repeat(2,1fr)}
-.iband{grid-template-columns:repeat(2,1fr)}
-.ic{padding:1.75rem 1.25rem}
-.ic-n{font-size:2.5rem}
-.rp-card{padding:1.5rem}
-.rp-grid{grid-template-columns:1fr}
-.rp-sum-num{font-size:1.9rem}
-.sh{flex-direction:column;align-items:flex-start;gap:.5rem}
-.mg{grid-template-columns:1fr}
-.funder-grid{grid-template-columns:1fr}
-.wtable thead{display:none}
-.wtable tbody tr{display:flex;flex-direction:column;gap:6px;padding:1rem 1.25rem;border-bottom:1px solid var(–rule)}
-.wtable tbody tr td{padding:0;border:none;display:block}
-.wtable .td-yr{font-family:var(–fm);font-size:10px;color:var(–muted)}
-.wtable .td-ti{font-size:15px;line-height:1.4}
-.hero-keywords{font-size:1.5rem;line-height:1.35}
-.stitle{font-size:1.75rem}
-.tp-title{font-size:1.5rem}
-.mbox{padding:1.5rem;max-width:94vw;max-height:85vh;overflow-y:auto}
-.ts-panel{padding:1.5rem}
-.theme-btn{padding:1rem 1.25rem}
-.tw-row{padding:.75rem 1rem}
-.twr-t{font-size:14px}
+  .hstats{grid-template-columns:repeat(2,1fr)}
+  .iband{grid-template-columns:repeat(2,1fr)}
+  .rp-grid{grid-template-columns:1fr}
+  .rp-summary{grid-template-columns:repeat(2,1fr)}
+  .fp-grid{grid-template-columns:1fr}
+  .funder-grid{grid-template-columns:1fr}
+  .mg{grid-template-columns:1fr}
+  .sh{flex-direction:column;align-items:flex-start;gap:.4rem}
+  .mbody{max-height:55vh}
+  .tl-item{grid-template-columns:1fr;gap:.5rem}
 }
-
-/* Phone (480px) */
 @media(max-width:480px){
-.tb{padding:0 1rem}
-.tb-name{font-size:15px}
-.si{padding:3rem 1rem}
-.hl{padding:2.5rem 1.25rem}
-.hr-panel{padding:2.5rem 1.25rem}
-.hstats{grid-template-columns:repeat(2,1fr)}
-.iband{grid-template-columns:1fr}
-.ic{border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
-.ic:last-child{border-bottom:none}
-.rp-summary{grid-template-columns:1fr}
-.rp-sum-cell{border-bottom:1px solid rgba(255,255,255,.06)}
-.rp-card{padding:1.25rem}
-.rp-card-head{flex-direction:column;align-items:flex-start;gap:.5rem}
-.rp-funder-meta{flex-direction:row;align-items:center;align-self:flex-start}
-.stitle{font-size:1.5rem}
-.tp-title{font-size:1.35rem}
-.tp-desc{font-size:13px}
-.twr-y{width:32px;font-size:10px}
-.twr-t{font-size:13.5px}
-.mbtn{font-size:10px;padding:8px 14px}
-.mtitle{font-size:1.35rem;line-height:1.25}
-.hero-keywords{font-size:1.25rem;line-height:1.4}
-footer{padding:2rem 1rem 1.5rem}
+  .tb{padding:0 1rem}
+  .tb-name{font-size:15px}
+  .si{padding:2.5rem 1rem}
+  .hl,.hr-panel{padding:2.5rem 1.25rem}
+  .iband{grid-template-columns:1fr}
+  .ic{border-right:none;border-bottom:1px solid rgba(255,255,255,.07)}
+  .rp-summary{grid-template-columns:1fr}
+  .rp-card-head{flex-direction:column;gap:.4rem}
+  .mbox{max-width:96vw}
+  .mtitle{font-size:1.2rem}
+  footer{padding:2.5rem 1rem 1.5rem}
 }
 </style>
-
 </head>
 <body>
 <div id="rbar"></div>
 
-<!-- TOPBAR -->
-
 <header class="tb">
   <div class="tb-name">Neha Ghatak</div>
-  <button class="tb-burger" id="tb-burger" aria-label="Menu">
-    <span></span><span></span><span></span>
-  </button>
+  <button class="tb-burger" id="tb-burger" aria-label="Menu"><span></span><span></span><span></span></button>
   <ul class="tb-nav" id="tb-nav">
     <li><a href="#impact" id="n-impact">Impact</a></li>
     <li><a href="#globe" id="n-globe">Partnerships</a></li>
@@ -438,213 +366,170 @@ footer{padding:2rem 1rem 1.5rem}
     <li><a href="#timeline" id="n-timeline">Timeline</a></li>
     <li><a href="#about" id="n-about">About</a></li>
   </ul>
-  <div class="tb-r">CBPS · Bengaluru · Since 2011</div>
+  <div class="tb-r">CBPS &middot; Bengaluru &middot; Since 2011</div>
 </header>
-
-<!-- HERO -->
 
 <section class="hero">
   <div class="hl">
-    <div class="hl-grain"></div>
-    <div class="eyebrow">Research Advisor &amp; Lead, Education and Mixed Methods · CBPS</div>
     <div>
+      <div class="eyebrow">Research Advisor &amp; Lead, Education and Mixed Methods &middot; CBPS</div>
       <h1 class="hero-name">Neha<br><em>Ghatak</em></h1>
-      <p class="hero-sub">Sociologist working at the intersections of education, gender, and empowerment. Fourteen years of sustained research across India, Pakistan, Ethiopia, and the Commonwealth — from early childhood development to open distance learning.</p>
-      <div class="htags" id="htags">
-        <span class="htag" data-t="education">Education Policy</span>
-        <span class="htag" data-t="gender">Gender &amp; Empowerment</span>
-        <span class="htag" data-t="action">Action Research</span>
-        <span class="htag" data-t="pedagogy">Critical Pedagogy</span>
-        <span class="htag" data-t="odl">Open Distance Learning</span>
-        <span class="htag" data-t="emergency">Education in Emergencies</span>
-        <span class="htag" data-t="ecd">Early Childhood</span>
-        <span class="htag" data-t="police">Gender &amp; Public Finance</span>
-      </div>
+      <p class="hero-sub">Sociologist working at the intersections of education, gender, and empowerment. Fourteen years of sustained research across India, Pakistan, Ethiopia, and the Commonwealth.</p>
+      <div class="htags" id="htags"></div>
     </div>
     <div class="hstats">
-      <div class="hst"><span class="hst-n" data-target="14">0</span><span class="hst-l">Years at CBPS</span></div>
-      <div class="hst"><span class="hst-n" data-target="26">0</span><span class="hst-l">Works &amp; Projects</span></div>
-      <div class="hst"><span class="hst-n" data-target="3">0</span><span class="hst-l">Routledge Books</span></div>
-      <div class="hst"><span class="hst-n" data-target="11">0</span><span class="hst-l">Geographies</span></div>
+      <div class="hst"><span class="hst-n ic-n" data-target="26">0</span><span class="hst-l">Works published</span></div>
+      <div class="hst"><span class="hst-n ic-n" data-target="755">0</span><span class="hst-l">Children in BMP</span></div>
+      <div class="hst"><span class="hst-n ic-n" data-target="14">0</span><span class="hst-l">Years at CBPS</span></div>
+      <div class="hst"><span class="hst-n ic-n" data-target="11">0</span><span class="hst-l">Funders</span></div>
     </div>
   </div>
-
   <div class="hr-panel">
-    <div class="stmt-lbl">Research Proposition</div>
-    <div class="stmt">
-      Ghatak's work consistently asks: <strong>what does education owe to those it has <span class="hl2" data-t="education">structurally excluded</span>?</strong>
-      From <span class="hl2" data-t="odl">ODL learners navigating NIOS</span> to
-      <span class="hl2" data-t="gender">adolescent girls in Bihar</span>, from
-      <span class="hl2" data-t="ecd">children under-6 in Kerala and Gujarat</span> to
-      <span class="hl2" data-t="police">women facing crime in Delhi</span> —
-      her research consistently locates the structural origins of exclusion and asks how
-      <span class="hl2" data-t="pedagogy">critical pedagogy</span> and <span class="hl2" data-t="action">sustained field presence</span> can interrupt them.
+    <div>
+      <div class="stmt-lbl">Research position</div>
+      <p class="stmt">Education systems in India are structured around <span class="hl2" data-t="inclusion">exclusion</span>. Understanding <strong>who the system is not reaching</strong>, and why, has been the animating question across fourteen years of <span class="hl2" data-t="action">field research</span>, <span class="hl2" data-t="pedagogy">critical pedagogy</span> and <span class="hl2" data-t="action">sustained field presence</span>.</p>
     </div>
-    <div class="qlinks">
-      <div class="qe" onclick="openModal('m-bmp')"><div><div class="qe-t">Bihar Mentorship Project</div><div class="qe-m">2018–2022 · Action Research · 755 children · Malala Fund · USA</div></div><span class="qe-a">→</span></div>
-      <div class="qe" onclick="openModal('m-wb')"><div><div class="qe-t">Women's Education &amp; Empowerment in Rural India</div><div class="qe-m">2019 · Routledge · Mahila Samakhya evaluation · Bihar</div></div><span class="qe-a">→</span></div>
-      <div class="qe" onclick="openModal('m-odlb')"><div><div class="qe-t">ODL in Secondary Education in India</div><div class="qe-m">2022 · Routledge · n≈1000 NIOS graduates · COL Canada</div></div><span class="qe-a">→</span></div>
-      <div class="qe" onclick="openModal('m-ecd')"><div><div class="qe-t">ECD during COVID-19 — Kerala, UP, Gujarat</div><div class="qe-m">2022 · UNICEF India · 6-state landscape reports</div></div><span class="qe-a">→</span></div>
-      <div class="qe" onclick="openModal('m-pg')"><div><div class="qe-t">Beyond the Classroom: Education as Public Good</div><div class="qe-m">2024 · SAGE JDPP · Critical pedagogy · Bihar evidence</div></div><span class="qe-a">→</span></div>
+    <div>
+      <div class="qlinks-lbl">Featured work</div>
+      <div class="qlinks">
+        <div class="qe" onclick="openModal('m-bmp')"><div class="qe-body"><div class="qe-t">Bihar Mentorship Project</div><div class="qe-m">2018&ndash;2022 &middot; Action Research &middot; Malala Fund</div></div><span class="qe-a">&rarr;</span></div>
+        <div class="qe" onclick="openModal('m-wb')"><div class="qe-body"><div class="qe-t">Women&rsquo;s Education &amp; Empowerment</div><div class="qe-m">2019 &middot; Routledge &middot; Bihar</div></div><span class="qe-a">&rarr;</span></div>
+        <div class="qe" onclick="openModal('m-odlb')"><div class="qe-body"><div class="qe-t">ODL in Secondary Education</div><div class="qe-m">2022 &middot; Routledge &middot; COL Canada</div></div><span class="qe-a">&rarr;</span></div>
+        <div class="qe" onclick="openModal('m-ecd')"><div class="qe-body"><div class="qe-t">ECD during COVID-19</div><div class="qe-m">2022 &middot; UNICEF India &middot; 6 states</div></div><span class="qe-a">&rarr;</span></div>
+        <div class="qe" onclick="openModal('m-pg')"><div class="qe-body"><div class="qe-t">Education as a Public Good</div><div class="qe-m">2024 &middot; SAGE JDPP</div></div><span class="qe-a">&rarr;</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- IMPACT BAND -->
-
 <div class="iband" id="impact">
-  <div class="ic"><span class="hst-n ic-n" data-target="755">0</span><span class="ic-l">Adolescents in BMP</span><div class="ic-s">Bihar · Patna &amp; Muzaffarpur · Grades 6–9</div></div>
-  <div class="ic"><span class="hst-n ic-n" data-target="1000">0</span><span class="ic-l">NIOS Graduates Surveyed</span><div class="ic-s">Multi-state telephone survey · COL-funded · India</div></div>
-  <div class="ic"><span class="hst-n ic-n" data-target="12">0</span><span class="ic-l">ECD Models Studied</span><div class="ic-s">UP · Kerala · Gujarat · Assam · Odisha · Karnataka</div></div>
-  <div class="ic"><span class="hst-n ic-n" data-target="10">0</span><span class="ic-l">Schools in BMP</span><div class="ic-s">8 Govt. Secondary · 1 Sr. Sec. · 1 NGO-run</div></div>
-  <div class="ic"><span class="hst-n ic-n" data-target="11">0</span><span class="ic-l">Countries &amp; Territories</span><div class="ic-s">India · Pakistan · Ethiopia · Malaysia · South Africa · UK · Canada · USA</div></div>
+  <div class="ic"><span class="ic-n" data-target="755">0</span><span class="ic-l">Adolescents in BMP</span><div class="ic-s">Bihar &middot; Grades 6&ndash;9 &middot; 10 schools</div></div>
+  <div class="ic"><span class="ic-n" data-target="1000">0</span><span class="ic-l">NIOS Graduates Surveyed</span><div class="ic-s">Multi-state &middot; COL-funded</div></div>
+  <div class="ic"><span class="ic-n" data-target="12">0</span><span class="ic-l">ECD Models Studied</span><div class="ic-s">UP &middot; Kerala &middot; Gujarat &middot; Assam</div></div>
+  <div class="ic"><span class="ic-n" data-target="8">0</span><span class="ic-l">States with Field Research</span><div class="ic-s">Bihar &middot; Karnataka &middot; UP &middot; Assam +4</div></div>
+  <div class="ic"><span class="ic-n" data-target="11">0</span><span class="ic-l">Funding Organisations</span><div class="ic-s">India &middot; UK &middot; USA &middot; Canada &middot; S.Africa</div></div>
 </div>
-
-<!-- RESEARCH PARTNERSHIPS -->
 
 <section id="globe" class="rp-section">
   <div class="si">
     <div class="sh">
       <div><div class="slbl">Research Partnerships</div><h2 class="stitle">Who funded what, and what it produced</h2></div>
-      <span class="smeta">11 organisations · 6 countries · 2011–2025</span>
+      <span class="smeta">11 organisations &middot; 6 countries &middot; 2011&ndash;2025</span>
     </div>
-    <!-- Summary bar -->
     <div class="rp-summary">
       <div class="rp-sum-cell"><span class="rp-sum-num">11</span><span class="rp-sum-label">Funding organisations</span></div>
       <div class="rp-sum-cell"><span class="rp-sum-num">6</span><span class="rp-sum-label">Countries represented</span></div>
       <div class="rp-sum-cell"><span class="rp-sum-num">26</span><span class="rp-sum-label">Works produced</span></div>
-      <div class="rp-sum-cell"><span class="rp-sum-num">14</span><span class="rp-sum-label">Years of sustained research</span></div>
+      <div class="rp-sum-cell"><span class="rp-sum-num">14</span><span class="rp-sum-label">Years of research</span></div>
     </div>
-    <!-- Funder cards -->
     <div class="rp-grid" id="rp-grid"></div>
   </div>
-</sectio<!-- FIELD PRESENCE -->
+</section>
+
 <section id="india" class="fp-section">
   <div class="si">
     <div class="sh">
       <div><div class="slbl">Field Presence</div><h2 class="stitle">Where the research happened</h2></div>
-      <span class="smeta">8 states · 2011–2025 · click any project to explore</span>
+      <span class="smeta">8 states &middot; 2011&ndash;2025</span>
     </div>
     <div class="fp-grid" id="fp-grid"></div>
   </div>
 </section>
 
-iv>
-
-<!-- FUNDERS -->
-
 <section id="funders">
   <div class="si">
     <div class="sh">
-      <div><div class="slbl">Research Partnerships</div><h2 class="stitle">Funders &amp; commissioning organisations</h2></div>
-      <span class="smeta">11 organisations · 5 countries</span>
+      <div><div class="slbl">Funders</div><h2 class="stitle">Organisations that trusted this work</h2></div>
     </div>
     <div class="funder-grid" id="funder-grid"></div>
   </div>
 </section>
 
-<!-- WORKS TABLE -->
-
 <section id="works">
   <div class="si">
     <div class="sh">
-      <div><div class="slbl">Bibliography</div><h2 class="stitle">Complete works</h2></div>
-      <span class="smeta" id="wcount">26 items</span>
+      <div><div class="slbl">Complete Works</div><h2 class="stitle">26 outputs &middot; 2014&ndash;2025</h2></div>
     </div>
-    <div class="swrap"><input class="sinput" type="text" id="wsearch" placeholder="Search title, theme, funder, year, geography..." oninput="filterWorks()"><span class="slbl2">Search</span></div>
-    <div class="filter-strip">
-      <button class="filt on" onclick="setF('all',this)">All</button>
-      <button class="filt" onclick="setF('book',this)">Books</button>
-      <button class="filt" onclick="setF('article',this)">Articles</button>
-      <button class="filt" onclick="setF('report',this)">Reports</button>
-      <button class="filt" onclick="setF('brief',this)">Briefs</button>
-      <button class="filt" onclick="setF('chapter',this)">Chapters</button>
-      <button class="filt" onclick="setF('toolkit',this)">Toolkits</button>
-      <button class="filt" onclick="setF('media',this)">Media</button>
-    </div>
-    <table class="wtable"><thead><tr><th style="width:60px">Year</th><th style="width:90px">Type</th><th>Title</th><th>Venue</th></tr></thead>
-    <tbody id="wbody"></tbody></table>
+    <div class="swrap"><input class="sinput" id="wsearch" placeholder="Search title, theme, funder, year, geography..." onkeyup="filterWorks()"><span class="slbl2">Search</span></div>
+    <div class="filter-strip" id="fstrip"></div>
+    <table class="wtable" id="wtable"><thead><tr><th>Year</th><th>Type</th><th>Title</th><th class="td-ve">Venue</th></tr></thead><tbody id="wtbody"></tbody></table>
   </div>
 </section>
 
-<!-- THEMES -->
-
 <section id="themes">
   <div class="si">
-    <div class="sh"><div><div class="slbl">Research Themes</div><h2 class="stitle">Six persistent questions</h2></div><span class="smeta">Select a theme to browse works</span></div>
+    <div class="sh">
+      <div><div class="slbl">Research Themes</div><h2 class="stitle">Six threads across fourteen years</h2></div>
+    </div>
     <div class="themes-layout"><div class="ts-sidebar" id="ts-sb"></div><div id="ts-panels"></div></div>
   </div>
 </section>
 
-<!-- TIMELINE -->
-
-<section id="timeline" class="tl-section">
+<section id="timeline" class="timeline-section">
   <div class="si">
-    <div class="sh"><div><div class="slbl">Chronology</div><h2 class="stitle">Work over time</h2></div><span class="smeta">Click a card to expand</span></div>
-    <div class="tl-outer"><div class="tl-ynav" id="tl-ynav"></div><div class="tl-cards" id="tl-cards"></div></div>
-  </div>
-</section>
-
-<!-- METHODS -->
-
-<section id="methods">
-  <div class="si">
-    <div class="sh"><div><div class="slbl">Methodological Practice</div><h2 class="stitle">How the research is built</h2></div></div>
-    <div class="mg">
-      <div class="mc"><div class="mc-n">01</div><div class="mc-nm">Action Research</div><div class="mc-d">Extended presence in field settings where research and intervention co-evolve. The Bihar Mentorship Project operated across four years in ten schools, co-designing modules with teachers and community members across Patna and Muzaffarpur.</div><div class="mc-ex">BMP · 2018–2022 · Bihar · 755 adolescents</div></div>
-      <div class="mc"><div class="mc-n">02</div><div class="mc-nm">Mixed Methods</div><div class="mc-d">Large-scale survey data paired with in-depth qualitative enquiry. NIOS study combined telephone surveys of ~1000 learners with contextual fieldwork. ECD study combined 12 field model visits with state budget analysis across 6 states.</div><div class="mc-ex">NIOS Study · n≈1000 · ECD costing · 12 models</div></div>
-      <div class="mc"><div class="mc-n">03</div><div class="mc-nm">Budget Analysis</div><div class="mc-d">Public expenditure and budget analysis as a lens for equity. Delhi Police budget study, IEC expenditure analysis, ECD investment shortfall — each uses financial data to reveal structural gaps in state provision for women and children.</div><div class="mc-ex">Delhi Police · IEC 5-state · ECD investment</div></div>
-      <div class="mc"><div class="mc-n">04</div><div class="mc-nm">Policy Translation</div><div class="mc-d">Research outputs are deliberately designed to travel: from fieldwork to toolkit to journal article to government workshop. The BMP project generated a SAGE article, GCE chapter, toolkit, film, teaching materials, and state policy briefs from a single evidence base.</div><div class="mc-ex">SAGE · GCE · Toolkit · Film · Bihar govt.</div></div>
+    <div class="sh">
+      <div><div class="slbl">Timeline</div><h2 class="stitle">A career in sequence</h2></div>
     </div>
+    <div class="tl-outer"><div class="tl-ynav" id="tl-ynav"></div><div class="tl-items" id="tl-items"></div></div>
   </div>
 </section>
-
-<!-- ABOUT -->
 
 <section id="about">
   <div class="si">
+    <div class="sh"><div><div class="slbl">Methods</div><h2 class="stitle">How the research is made</h2></div></div>
+    <div class="mg">
+      <div class="mc"><div class="mc-n">01</div><div class="mc-t">Qualitative Research</div><div class="mc-d">Semi-structured interviews, focus groups, ethnographic field notes, key informant interviews, and case study design across rural and peri-urban India.</div></div>
+      <div class="mc"><div class="mc-n">02</div><div class="mc-t">Survey Design &amp; SPSS</div><div class="mc-d">Large-scale telephone and face-to-face surveys. ~1000-respondent NIOS study. Budget analysis datasets. SPSS for quantitative analysis.</div></div>
+      <div class="mc"><div class="mc-n">03</div><div class="mc-t">Action Research</div><div class="mc-d">The Bihar Mentorship Project as four years of iterative, school-embedded inquiry. ERAC framework. Teachers as co-researchers. COVID adaptation in real time.</div></div>
+      <div class="mc"><div class="mc-n">04</div><div class="mc-t">Budget &amp; Policy Analysis</div><div class="mc-d">Component analysis of public expenditure. Delhi Police budgets. IEC budgets. ECD investment. Fund-flow mapping and transparency audit.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="about-section" style="background:var(--paper2)">
+  <div class="si">
     <div class="about-layout">
       <div>
-        <div class="acard">
-          <div class="acard-top"><div class="aini">NG</div><div class="aname">Neha Ghatak</div><div class="arole">Research Advisor · Lead, Education &amp; Mixed Methods</div></div>
-          <div class="acard-body">
-            <div class="acr"><span class="acl">Institute</span><span class="acv">Centre for Budget and Policy Studies</span></div>
-            <div class="acr"><span class="acl">Location</span><span class="acv">Bengaluru, India</span></div>
-            <div class="acr"><span class="acl">At CBPS</span><span class="acv">Since July 2011</span></div>
-            <div class="acr"><span class="acl">Profile</span><span class="acv"><a href="https://cbps.in/our-team/" target="_blank">cbps.in/our-team</a></span></div>
-            <div class="acr"><span class="acl">Academia</span><span class="acv"><a href="https://econdse.academia.edu/NehaGhatak" target="_blank">academia.edu</a></span></div>
-            <div class="acr"><span class="acl">Email</span><span class="acv">neha@cbps.in</span></div>
-          </div>
-        </div>
+        <div class="a-label">Contact &amp; Profiles</div>
+        <div class="acr"><span class="acl">CBPS</span><span class="acv"><a href="https://cbps.in/our-team/" target="_blank" style="color:var(--accent)">cbps.in/our-team</a></span></div>
+        <div class="acr"><span class="acl">Academia</span><span class="acv"><a href="https://econdse.academia.edu/NehaGhatak" target="_blank" style="color:var(--accent)">academia.edu</a></span></div>
+        <div class="acr"><span class="acl">Email</span><span class="acv">neha@cbps.in</span></div>
       </div>
       <div>
-        <div style="font-family:var(--fm);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px"><span style="width:18px;height:1px;background:var(--accent);display:inline-block"></span>Research Advisor &amp; Lead, Education and Mixed Methods · CBPS</div>
-        <p class="abio">Neha Ghatak is a sociologist whose research asks what education actually delivers — and to whom. Her work spans over fourteen years of engagement with the Indian education sector, moving across early childhood development, primary and secondary schooling, open distance learning, and education in emergencies — with a consistent thread of structural exclusion, gender, and the conditions under which transformative learning becomes possible.</p>
-        <p class="abio" style="margin-top:1rem">She joined CBPS in July 2011 after completing her Masters in Sociology from the Delhi School of Economics. Her most sustained project — the Bihar Mentorship Project — ran from 2018 to 2022, generating two Routledge books, a SAGE peer-reviewed article, a toolkit, a documentary, postcard teaching materials, and policy briefs used by state government workshops in Bihar. Her work has been funded by Malala Fund, UNICEF India, Commonwealth of Learning (Canada), Commonwealth Human Rights Initiative (London), and the Global Campaign for Education (South Africa).</p>
+        <div class="a-label">Research Advisor &amp; Lead, Education and Mixed Methods &middot; CBPS</div>
+        <p class="abio">Neha Ghatak is a sociologist whose research asks what education actually delivers &mdash; and to whom. Her work spans over fourteen years of engagement with the Indian education sector, moving across early childhood development, primary and secondary schooling, open distance learning, and education in emergencies.</p>
+        <p class="abio" style="margin-top:1rem">She joined CBPS in July 2011 after completing her Masters in Sociology from the Delhi School of Economics. Her most sustained project &mdash; the Bihar Mentorship Project &mdash; ran from 2018 to 2022, generating two Routledge books, a SAGE peer-reviewed article, a toolkit, a documentary, and policy briefs used in state government workshops in Bihar.</p>
         <div class="adet">
-          <div class="adc"><div class="adl">Training</div><div class="adv">MA Sociology · Delhi School of Economics · 2009–2011</div></div>
-          <div class="adc"><div class="adl">Undergraduate</div><div class="adv">BA (H) Sociology · Hindu College, University of Delhi · 2006–2009</div></div>
-          <div class="adc"><div class="adl">Core Methods</div><div class="adv">Qualitative Research · Survey Design · SPSS · Mixed Methods · Budget Analysis · Capacity Building</div></div>
-          <div class="adc"><div class="adl">Geographies</div><div class="adv">Bihar · Karnataka · Assam · Jharkhand · UP · Kerala · Gujarat · Delhi · Pakistan · Ethiopia · Malaysia</div></div>
-          <div class="adc"><div class="adl">Key Funders</div><div class="adv">Malala Fund · UNICEF India · Commonwealth of Learning · CHRI London · Aangan India · GCE South Africa</div></div>
-          <div class="adc"><div class="adl">Career at CBPS</div><div class="adv">Research Associate → Senior RA → Research Advisor → Lead (Education &amp; Mixed Methods)</div></div>
+          <div class="adc"><div class="adl">Training</div><div class="adv">MA Sociology &middot; Delhi School of Economics &middot; 2009&ndash;2011</div></div>
+          <div class="adc"><div class="adl">Undergraduate</div><div class="adv">BA (H) Sociology &middot; Hindu College, University of Delhi &middot; 2006&ndash;2009</div></div>
+          <div class="adc"><div class="adl">Core Methods</div><div class="adv">Qualitative Research &middot; Survey Design &middot; SPSS &middot; Mixed Methods &middot; Budget Analysis</div></div>
+          <div class="adc"><div class="adl">Geographies</div><div class="adv">Bihar &middot; Karnataka &middot; Assam &middot; Jharkhand &middot; UP &middot; Kerala &middot; Gujarat &middot; Delhi &middot; Pakistan &middot; Ethiopia</div></div>
+          <div class="adc"><div class="adl">Career</div><div class="adv">Research Associate &rarr; Senior RA &rarr; Research Advisor &rarr; Lead (Education &amp; Mixed Methods)</div></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
-
 <footer>
   <div><div class="fn">Neha Ghatak</div><div class="fb2">Research Advisor and Lead for Education and Mixed Methods at the Centre for Budget and Policy Studies, Bengaluru. Working at the intersections of education, gender, and empowerment since 2011.</div></div>
-  <div class="fc2"><h4>Navigate</h4><ul><li><a href="#impact">Impact</a></li><li><a href="#globe">Global Map</a></li><li><a href="#india">Field Presence</a></li><li><a href="#funders">Funders</a></li><li><a href="#works">Works</a></li><li><a href="#themes">Themes</a></li><li><a href="#timeline">Timeline</a></li><li><a href="#about">About</a></li></ul></div>
-  <div class="fc2"><h4>External</h4><ul><li><a href="https://cbps.in/our-team/" target="_blank">CBPS Profile</a></li><li><a href="https://journals.sagepub.com/doi/10.1177/24551333231201255" target="_blank">SAGE Article 2024</a></li><li><a href="https://www.routledge.com/Womens-Education-and-Empowerment-in-Rural-India/Jha-Ghatak-Menon-Dutta-Mahendiran/p/book/9781032653785" target="_blank">Routledge Book 1</a></li><li><a href="https://www.routledge.com/Open-and-Distance-Learning-in-Secondary-School-Education-in-India-Potentials-and-Limitations/Jha-Ghatak-Minni-Rajagopal-Mahendiran/p/book/9781032176628" target="_blank">Routledge Book 2</a></li><li><a href="https://econdse.academia.edu/NehaGhatak" target="_blank">Academia.edu</a></li></ul></div>
+  <div class="fc2"><h4>Navigate</h4><ul>
+    <li><a href="#impact">Impact</a></li><li><a href="#globe">Partnerships</a></li>
+    <li><a href="#india">Field Presence</a></li><li><a href="#funders">Funders</a></li>
+    <li><a href="#works">Works</a></li><li><a href="#themes">Themes</a></li>
+    <li><a href="#timeline">Timeline</a></li><li><a href="#about">About</a></li>
+  </ul></div>
+  <div class="fc2"><h4>External</h4><ul>
+    <li><a href="https://cbps.in/our-team/" target="_blank">CBPS Profile</a></li>
+    <li><a href="https://journals.sagepub.com/doi/10.1177/24551333231201255" target="_blank">SAGE Article 2024</a></li>
+    <li><a href="https://www.routledge.com/Womens-Education-and-Empowerment-in-Rural-India/Jha-Ghatak-Menon-Dutta-Mahendiran/p/book/9781032653785" target="_blank">Routledge Book 1</a></li>
+    <li><a href="https://www.routledge.com/Open-and-Distance-Learning-in-Secondary-School-Education-in-India-Potentials-and-Limitations/Jha-Ghatak-Minni-Rajagopal-Mahendiran/p/book/9781032176628" target="_blank">Routledge Book 2</a></li>
+    <li><a href="https://econdse.academia.edu/NehaGhatak" target="_blank">Academia.edu</a></li>
+  </ul></div>
 </footer>
-<div class="fbot"><span>Neha Ghatak · Research Portfolio</span><span>Centre for Budget and Policy Studies · Bengaluru, India</span></div>
+<div class="fbot"><span>Neha Ghatak &middot; Research Portfolio</span><span>Centre for Budget and Policy Studies &middot; Bengaluru, India</span></div>
 
 <!-- ══════ MODALS ══════ -->
-
 <div class="mbg" id="m-bmp" onclick="closeBg(event)"><div class="mbox">
   <div class="mtop"><button class="mcls" onclick="closeModal('m-bmp')">×</button><span class="mbadge">Action Research · Bihar · 2018–2022 · Malala Fund, USA</span><h2 class="mtitle">Empowerment-based Mentoring for Adolescent Children: Bihar Mentorship Project (BMP)</h2></div>
   <div class="mbody">
@@ -711,6 +596,7 @@ iv>
 ══════════════════════════════════════════ -->
 
 <script>
+
 /* ─────────────── DATA ─────────────── */
 
 const FUNDERS = [
@@ -905,45 +791,71 @@ function initHeroTags() {
 
 /* ── Works table ── */
 let activeF = 'all';
-function initWorks() { renderWorks(WORKS); }
+function initWorks() {
+  const strip = document.getElementById('fstrip');
+  if (strip) {
+    const types = ['all','book','article','report','brief','chapter','toolkit','media'];
+    const labels = {all:'All',book:'Books',article:'Articles',report:'Reports',brief:'Briefs',chapter:'Chapters',toolkit:'Toolkits',media:'Media'};
+    types.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'fs-btn' + (t === 'all' ? ' active' : '');
+      btn.textContent = labels[t];
+      btn.addEventListener('click', () => {
+        activeF = t;
+        document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterWorks();
+      });
+      strip.appendChild(btn);
+    });
+  }
+  renderWorks(WORKS);
+}
 function renderWorks(list) {
-  const tb = document.getElementById('wbody'); tb.innerHTML = '';
+  const tb = document.getElementById('wtbody');
+  if (!tb) return;
+  tb.innerHTML = '';
   list.forEach(w => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td class="td-yr">${w.y}</td><td class="td-ty"><span class="pill ${w.type}">${w.type}</span></td>
-    <td><div class="td-ti">${w.title}</div><div class="td-co">${w.co}</div>${w.funder ? `<div class="td-fu">${w.funder}</div>` : ''}</td>
-    <td class="td-ve">${w.venue}</td>`;
+    tr.innerHTML = '<td class="td-yr">' + w.y + '</td><td class="td-ty"><span class="pill ' + w.type + '">' + w.type + '</span></td>' +
+    '<td><div class="td-ti">' + w.title + '</div><div class="td-co">' + w.co + '</div>' + (w.funder ? '<div class="td-fn">' + w.funder + '</div>' : '') + '</td>' +
+    '<td class="td-ve">' + w.venue + '</td>';
+    tr.style.cursor = 'pointer';
     tr.addEventListener('click', () => expandRow(w, tr));
     tb.appendChild(tr);
-    const exp = document.createElement('tr'); exp.className = 'row-exp'; exp.id = 'ex-' + w.id;
-    exp.innerHTML = `<td colspan="4"><div class="exp-inner">
-      <div><div class="exp-lbl">Abstract</div><div class="exp-txt">${w.abs}</div>${w.url ? `<a class="exp-link" href="${w.url}" target="_blank" onclick="event.stopPropagation()">View source →</a>` : ''}</div>
-      <div><div class="exp-lbl">Themes</div><div class="exp-txt">${w.themes.map(t => { const th = THEMES.find(x => x.id === t); return th ? th.name : t; }).join(' · ')}</div>
-      ${w.geo ? `<div class="exp-lbl" style="margin-top:.75rem">Geography</div><div class="exp-txt">${w.geo}</div>` : ''}
-      ${w.modal ? `<button onclick="openModal('${w.modal}');event.stopPropagation()" style="font-family:var(--fm);font-size:10px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;margin-top:.75rem;letter-spacing:.1em;text-transform:uppercase">Read full entry →</button>` : ''}</div>
-    </div></td>`;
+    const exp = document.createElement('tr');
+    exp.className = 'row-exp'; exp.id = 'ex-' + w.id;
+    const themeNames = w.themes.map(function(t) { const th = THEMES.find(function(x){return x.id===t;}); return th ? th.name : t; }).join(' · ');
+    exp.innerHTML = '<td colspan="4" class="td-exp"><div class="exp-inner">' +
+      '<div><div class="exp-lbl">Abstract</div><div class="exp-val">' + w.abs + '</div>' +
+      (w.url ? '<a class="exp-link" href="' + w.url + '" target="_blank" onclick="event.stopPropagation()">View source →</a>' : '') + '</div>' +
+      '<div><div class="exp-lbl">Themes</div><div class="exp-val">' + themeNames + '</div>' +
+      (w.geo ? '<div class="exp-lbl" style="margin-top:.75rem">Geography</div><div class="exp-val">' + w.geo + '</div>' : '') +
+      (w.modal ? '<button onclick="openModal(\'' + w.modal + '\');event.stopPropagation()" style="font-family:var(--fm);font-size:10px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0;margin-top:.75rem;letter-spacing:.1em;text-transform:uppercase">Read full entry →</button>' : '') +
+      '</div></div></td>';
     tb.appendChild(exp);
   });
-  document.getElementById('wcount').textContent = list.length + ' item' + (list.length !== 1 ? 's' : '');
 }
 let openExp = null;
 function expandRow(w, tr) {
   const exp = document.getElementById('ex-' + w.id);
-  if (openExp && openExp !== exp) openExp.classList.remove('open');
-  exp.classList.toggle('open');
-  openExp = exp.classList.contains('open') ? exp : null;
+  if (!exp) return;
+  if (openExp && openExp !== exp) openExp.querySelector('.td-exp').classList.remove('open');
+  const cell = exp.querySelector('.td-exp');
+  cell.classList.toggle('open');
+  openExp = cell.classList.contains('open') ? exp : null;
 }
 function setF(type, btn) {
   activeF = type;
-  document.querySelectorAll('.filt').forEach(b => b.classList.remove('on'));
-  if (btn) btn.classList.add('on');
+  document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
   filterWorks();
 }
 function filterWorks() {
   const q = document.getElementById('wsearch').value.toLowerCase();
-  const filtered = WORKS.filter(w => {
+  const filtered = WORKS.filter(function(w) {
     const tm = activeF === 'all' || w.type === activeF;
-    const txt = [w.title, w.co, w.venue, w.abs, w.y, w.funder || '', w.geo || '', ...w.themes].join(' ').toLowerCase();
+    const txt = [w.title, w.co, w.venue, w.abs, String(w.y), w.funder || '', w.geo || ''].concat(w.themes).join(' ').toLowerCase();
     return tm && (!q || txt.includes(q));
   });
   renderWorks(filtered);
@@ -988,32 +900,52 @@ function initThemes() {
 
 /* ── Timeline ── */
 function initTimeline() {
-  const ynav = document.getElementById('tl-ynav'); const cards = document.getElementById('tl-cards');
+  const ynav = document.getElementById('tl-ynav');
+  const cards = document.getElementById('tl-items');
+  if (!ynav || !cards) return;
   TL_EVENTS.forEach((ev, i) => {
-    const yb = document.createElement('button'); yb.className = 'tl-yb' + (i === 0 ? ' tl-on' : ''); yb.textContent = ev.y;
+    // Year nav button
+    const yb = document.createElement('button');
+    yb.className = 'tl-yn' + (i === 0 ? ' tl-on' : '');
+    yb.textContent = ev.y;
     yb.addEventListener('click', () => {
-      document.querySelectorAll('.tl-yb').forEach(b => b.classList.remove('tl-on')); yb.classList.add('tl-on');
-      document.getElementById('tlc-' + i).scrollIntoView({ behavior:'smooth', block:'nearest' });
+      document.querySelectorAll('.tl-yn').forEach(b => b.classList.remove('tl-on'));
+      yb.classList.add('tl-on');
+      const target = document.getElementById('tlc-' + i);
+      if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
     });
     ynav.appendChild(yb);
-    const card = document.createElement('div'); card.className = 'tl-c'; card.id = 'tlc-' + i;
-    card.innerHTML = `<div class="tl-cy">${ev.y}${ev.funder ? ' · ' + ev.funder : ''}${ev.geo ? ' · ' + ev.geo : ''}</div>
-    <div class="tl-ct">${ev.title}</div>
-    <div class="tl-cm">${ev.geo ? `<span>${ev.geo}</span>` : ''}${ev.funder ? `<span>${ev.funder}</span>` : ''}</div>
-    <div class="tl-cd">${ev.desc}</div>
-    ${ev.outputs.length ? `<div class="tl-co">${ev.outputs.map(o => `<span class="ochip">${o}</span>`).join('')}</div>` : ''}`;
-    card.addEventListener('click', () => {
-      const was = card.classList.contains('tl-sel');
-      document.querySelectorAll('.tl-c').forEach(c => c.classList.remove('tl-sel'));
-      document.querySelectorAll('.tl-yb').forEach(b => b.classList.remove('tl-on'));
-      if (!was) { card.classList.add('tl-sel'); ynav.children[i].classList.add('tl-on'); }
-    });
-    cards.appendChild(card);
+
+    // Timeline item
+    const item = document.createElement('div');
+    item.className = 'tl-item';
+    item.id = 'tlc-' + i;
+    let html = '<div class="tl-year">' + ev.y + '</div>';
+    html += '<div class="tl-content">';
+    html += '<div class="tl-title">' + ev.title + '</div>';
+    if (ev.funder) html += '<div class="tl-funder">' + ev.funder + '</div>';
+    if (ev.geo) html += '<div class="tl-geo">' + ev.geo + '</div>';
+    html += '<div class="tl-desc">' + ev.desc + '</div>';
+    if (ev.outputs && ev.outputs.length) {
+      html += '<div class="tl-outs">';
+      ev.outputs.forEach(function(o) { html += '<span class="tl-out">' + o + '</span>'; });
+      html += '</div>';
+    }
+    html += '</div>';
+    item.innerHTML = html;
+    cards.appendChild(item);
   });
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach((e, idx) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('tl-vis'), idx * 50); obs.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.tl-c').forEach(c => obs.observe(c));
+
+  // Scroll-triggered reveal
+  const obs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('tl-vis');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.tl-item').forEach(function(c) { obs.observe(c); });
 }
 
 /* ══════════════════════════════════════
@@ -1246,7 +1178,7 @@ function initIndiaMap() {
 function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
 function closeBg(e) { if (e.target.classList.contains('mbg')) { e.target.classList.remove('open'); document.body.style.overflow = ''; } }
-</script>
 
+</script>
 </body>
 </html>
